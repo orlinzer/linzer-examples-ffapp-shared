@@ -1,0 +1,30 @@
+{
+  "name": "@ffapp/ui-web",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Layer 2 shared React DOM UI components shared by Web (-web) and Electron Desktop (-desktop)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ffapp/contracts": "0.1.0",
+    "@ffapp/core": "0.1.0",
+    "@ffapp/tokens": "0.1.0",
+    "@radix-ui/react-slot": "^1.1.2",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.475.0"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

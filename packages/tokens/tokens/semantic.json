@@ -1,0 +1,28 @@
+{
+  "light": {
+    "bgCanvas": "#f8fafc",
+    "bgSurface": "#ffffff",
+    "bgElevated": "#f1f5f9",
+    "textPrimary": "#0f172a",
+    "textMuted": "#475569",
+    "borderDefault": "#cbd5e1",
+    "accentPrimary": "#4338ca",
+    "accentText": "#ffffff",
+    "statusSuccess": "#047857",
+    "statusWarn": "#b45309",
+    "statusDanger": "#be123c"
+  },
+  "dark": {
+    "bgCanvas": "#020617",
+    "bgSurface": "#0f172a",
+    "bgElevated": "#1e293b",
+    "textPrimary": "#f8fafc",
+    "textMuted": "#cbd5e1",
+    "borderDefault": "#334155",
+    "accentPrimary": "#818cf8",
+    "accentText": "#020617",
+    "statusSuccess": "#34d399",
+    "statusWarn": "#fbbf24",
+    "statusDanger": "#fb7185"
+  }
+}

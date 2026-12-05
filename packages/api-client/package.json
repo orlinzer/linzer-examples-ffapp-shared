@@ -1,0 +1,26 @@
+{
+  "name": "@ffapp/api-client",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Layer 1 typed OpenAPI 3.1 fetch client + RFC 9457 error parser",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "codegen": "openapi-typescript ../../../linzer-examples-ffapp-gw/openapi.json -o src/openapi.generated.d.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ffapp/contracts": "0.1.0",
+    "openapi-fetch": "^0.13.5"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.6.1"
+  }
+}

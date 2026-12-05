@@ -1,0 +1,30 @@
+{
+  "name": "linzer-examples-ffapp-shared",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Full-stack contracts (@ffapp/contracts) and 3-layer shared client packages for Linzer Hub",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w @ffapp/contracts && npm run build -w @ffapp/tokens && npm run build -w @ffapp/api-client && npm run build -w @ffapp/core && npm run build -w @ffapp/ui-web",
+    "typecheck": "npm run typecheck -w @ffapp/contracts && npm run typecheck -w @ffapp/tokens && npm run typecheck -w @ffapp/api-client && npm run typecheck -w @ffapp/core && npm run typecheck -w @ffapp/ui-web",
+    "lint:boundaries": "depcruise --config .dependency-cruiser.cjs packages",
+    "test": "vitest run",
+    "verify": "npm run build && npm run typecheck && npm run lint:boundaries && npm test"
+  },
+  "devDependencies": {
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.2.0",
+    "@types/node": "^22.13.10",
+    "@types/react": "^19.0.10",
+    "@types/react-dom": "^19.0.4",
+    "dependency-cruiser": "^16.9.0",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8"
+  }
+}

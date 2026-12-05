@@ -1,0 +1,23 @@
+{
+  "name": "@ffapp/tokens",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Layer 1 design token pipeline (CSS variables + typed RN theme objects) with WCAG AA verification",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./rn": {
+      "types": "./dist/rn-theme.d.ts",
+      "default": "./dist/rn-theme.js"
+    },
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "scripts": {
+    "build": "node scripts/build-tokens.mjs && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

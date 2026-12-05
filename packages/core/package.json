@@ -1,0 +1,25 @@
+{
+  "name": "@ffapp/core",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Layer 1 pure-TS shared domain logic: i18next (en/he), Intl formatters, ConsentStore, PlatformAdapter",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@ffapp/api-client": "0.1.0",
+    "@ffapp/contracts": "0.1.0",
+    "@ffapp/tokens": "0.1.0",
+    "i18next": "^24.2.2",
+    "zustand": "^5.0.3"
+  }
+}
