@@ -2,9 +2,17 @@
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { SystemStatusDashboard } from '../index';
+import { AuthAccountPanel, SystemStatusDashboard } from '../index';
 
 describe('@ffapp/ui-web', () => {
+  it('renders AuthAccountPanel sign-in, register, guest, and OIDC controls cleanly', () => {
+    render(<AuthAccountPanel apiBaseUrl="http://127.0.0.1:4000" mode="cookie" locale="en" />);
+    expect(screen.getByText('Continue as Guest')).toBeTruthy();
+    expect(screen.getByText('Mock OIDC (PKCE)')).toBeTruthy();
+    fireEvent.click(screen.getByText('Create Account'));
+    expect(screen.getByText('Display Name')).toBeTruthy();
+  });
+
   it('renders SystemStatusDashboard in LTR and RTL locales with accessible controls', () => {
     const onToggleTheme = vi.fn();
     const onToggleLocale = vi.fn();

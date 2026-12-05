@@ -26,13 +26,24 @@ export interface TranslationCatalog {
     degraded: string;
     down: string;
   };
+  auth: {
+    signIn: string;
+    register: string;
+    guestMode: string;
+    signOut: string;
+    signOutAll: string;
+    mfaRequired: string;
+    exportData: string;
+    deleteAccount: string;
+    sessionsTitle: string;
+  };
 }
 
 export const enMessages: TranslationCatalog = {
   common: {
     brand: 'Linzer Hub',
     tagline: 'Multi-Tenant Collaborative Workspace & Ops Hub',
-    stageBadge: 'Stage 1 — Walking Skeleton (v0.1.0)',
+    stageBadge: 'Stage 2 — Identity, Sessions & GDPR (v0.2.0)',
     themeLight: 'Light',
     themeDark: 'Dark',
     localeToggle: 'עברית (RTL)',
@@ -51,13 +62,24 @@ export const enMessages: TranslationCatalog = {
     degraded: 'Degraded',
     down: 'Offline',
   },
+  auth: {
+    signIn: 'Sign In',
+    register: 'Create Account',
+    guestMode: 'Continue as Guest',
+    signOut: 'Sign Out',
+    signOutAll: 'Sign Out Everywhere',
+    mfaRequired: 'MFA Verification Code',
+    exportData: 'Download My Data (GDPR)',
+    deleteAccount: 'Delete Account',
+    sessionsTitle: 'Active Devices & Sessions',
+  },
 };
 
 export const heMessages: TranslationCatalog = {
   common: {
     brand: 'לינזר האב',
     tagline: 'מרחב עבודה שיתופי מרובה-דיירים ותפעול',
-    stageBadge: 'שלב 1 — שלד מערכת פעיל (v0.1.0)',
+    stageBadge: 'שלב 2 — זהות, סשנים ואבטחה (v0.2.0)',
     themeLight: 'בהיר',
     themeDark: 'כהה',
     localeToggle: 'English (LTR)',
@@ -75,6 +97,17 @@ export const heMessages: TranslationCatalog = {
     healthy: 'תקין',
     degraded: 'מוגבל',
     down: 'לא זמין',
+  },
+  auth: {
+    signIn: 'התחברות',
+    register: 'יצירת חשבון',
+    guestMode: 'המשך כאורח',
+    signOut: 'התנתק',
+    signOutAll: 'התנתק מכל המכשירים',
+    mfaRequired: 'קוד אימות דו-שלבי',
+    exportData: 'הורד את המידע שלי (GDPR)',
+    deleteAccount: 'מחק חשבון',
+    sessionsTitle: 'מכשירים וסשנים פעילים',
   },
 };
 

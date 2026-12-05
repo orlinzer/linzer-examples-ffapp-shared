@@ -136,10 +136,335 @@ export const InternalAuthHeadersSchema = z.object({
   'x-request-id': z.string().min(1),
   traceparent: z.string().min(1).optional(),
   'x-auth-user-id': z.string().uuid().optional(),
+  'x-auth-session-id': z.string().uuid().optional(),
+  'x-auth-is-admin': z.enum(['true', 'false']).optional(),
   'x-auth-tenant-id': z.string().uuid().optional(),
   'x-auth-role': WorkspaceRoleSchema.optional(),
 });
 export type InternalAuthHeaders = z.infer<typeof InternalAuthHeadersSchema>;
+
+/** Regional formatting & notification preferences shared across profile APIs and clients. */
+export const RegionalPrefsSchema = z.object({
+  unit_system: z.enum(['metric', 'imperial']).default('metric'),
+  clock: z.enum(['12h', '24h']).default('24h'),
+  week_start: z.enum(['mon', 'sun']).default('mon'),
+  currency: z.string().min(3).max(3).default('USD'),
+});
+export type RegionalPrefs = z.infer<typeof RegionalPrefsSchema>;
+
+export const NotificationPrefsSchema = z.object({
+  security_alerts: z.literal(true).default(true),
+  transactional: z.boolean().default(true),
+  marketing: z.boolean().default(false),
+});
+export type NotificationPrefs = z.infer<typeof NotificationPrefsSchema>;
+
+export const WorkspaceMembershipSummarySchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  role: WorkspaceRoleSchema,
+});
+export type WorkspaceMembershipSummary = z.infer<typeof WorkspaceMembershipSummarySchema>;
+
+export const UserProfileSchema = z.object({
+  id: z.string().uuid(),
+  email: z.string().email(),
+  email_verified: z.boolean(),
+  phone_e164: z.string().nullable(),
+  display_name: z.string().min(1),
+  locale: z.string().min(2),
+  timezone: z.string().min(1),
+  regional_prefs: RegionalPrefsSchema,
+  notification_prefs: NotificationPrefsSchema,
+  is_guest: z.boolean(),
+  is_system_admin: z.boolean(),
+  mfa_enabled: z.boolean(),
+  passkey_count: z.number().int().nonnegative(),
+  workspaces: z.array(WorkspaceMembershipSummarySchema),
+  created_at: z.string().datetime(),
+});
+export type UserProfile = z.infer<typeof UserProfileSchema>;
+
+/** Stage 2 Identity, Sessions, OAuth, MFA, Passkeys, RBAC & GDPR DTOs. */
+export const RegisterRequestSchema = z.object({
+  email: z.string().email().max(254),
+  password: z.string().min(8).max(128),
+  display_name: z.string().trim().min(1).max(100),
+  redirect_to: z.string().max(512).optional(),
+  device_name: z.string().trim().min(1).max(120).optional(),
+});
+export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
+
+export const LoginRequestSchema = z.object({
+  email: z.string().email().max(254),
+  password: z.string().min(1).max(128),
+  totp_code: z.string().regex(/^\d{6}$/).optional(),
+  recovery_code: z.string().trim().min(6).max(32).optional(),
+  redirect_to: z.string().max(512).optional(),
+  device_name: z.string().trim().min(1).max(120).optional(),
+});
+export type LoginRequest = z.infer<typeof LoginRequestSchema>;
+
+export const RefreshRequestSchema = z.object({
+  refresh_token: z.string().min(16).optional(),
+});
+export type RefreshRequest = z.infer<typeof RefreshRequestSchema>;
+
+export const GuestCreateRequestSchema = z.object({
+  display_name: z.string().trim().min(1).max(100).optional(),
+  device_name: z.string().trim().min(1).max(120).optional(),
+});
+export type GuestCreateRequest = z.infer<typeof GuestCreateRequestSchema>;
+
+export const GuestMigrateRequestSchema = z.object({
+  email: z.string().email().max(254),
+  password: z.string().min(8).max(128),
+  display_name: z.string().trim().min(1).max(100),
+});
+export type GuestMigrateRequest = z.infer<typeof GuestMigrateRequestSchema>;
+
+export const AuthTokenResponseSchema = z.object({
+  access_token: z.string().min(1),
+  expires_in: z.number().int().positive(),
+  refresh_token: z.string().min(16).optional(),
+  csrf_token: z.string().min(16).optional(),
+  mfa_required: z.boolean().optional(),
+  user: UserProfileSchema,
+  redirect_to: z.string().optional(),
+  dev_verification_token: z.string().optional(),
+});
+export type AuthTokenResponse = z.infer<typeof AuthTokenResponseSchema>;
+
+export const VerifyEmailRequestSchema = z.object({
+  token: z.string().min(12),
+});
+export type VerifyEmailRequest = z.infer<typeof VerifyEmailRequestSchema>;
+
+export const PasswordResetRequestSchema = z.object({
+  email: z.string().email().max(254),
+});
+export type PasswordResetRequest = z.infer<typeof PasswordResetRequestSchema>;
+
+export const PasswordResetConfirmSchema = z.object({
+  token: z.string().min(12),
+  new_password: z.string().min(8).max(128),
+});
+export type PasswordResetConfirm = z.infer<typeof PasswordResetConfirmSchema>;
+
+export const PasswordResetRequestResponseSchema = z.object({
+  accepted: z.literal(true),
+  dev_reset_token: z.string().optional(),
+});
+export type PasswordResetRequestResponse = z.infer<typeof PasswordResetRequestResponseSchema>;
+
+export const SmsOtpRequestSchema = z.object({
+  phone: z.string().trim().min(5).max(32),
+  country_code: z.string().length(2).optional(),
+});
+export type SmsOtpRequest = z.infer<typeof SmsOtpRequestSchema>;
+
+export const SmsOtpRequestResponseSchema = z.object({
+  accepted: z.literal(true),
+  phone_e164: z.string(),
+  expires_in: z.number().int().positive(),
+  dev_otp_code: z.string().optional(),
+});
+export type SmsOtpRequestResponse = z.infer<typeof SmsOtpRequestResponseSchema>;
+
+export const SmsOtpVerifySchema = z.object({
+  phone_e164: z.string().regex(/^\+[1-9]\d{6,14}$/),
+  code: z.string().regex(/^\d{6}$/),
+});
+export type SmsOtpVerify = z.infer<typeof SmsOtpVerifySchema>;
+
+export const TotpSetupResponseSchema = z.object({
+  secret: z.string().min(16),
+  otpauth_uri: z.string().min(10),
+  recovery_codes: z.array(z.string().min(6)),
+});
+export type TotpSetupResponse = z.infer<typeof TotpSetupResponseSchema>;
+
+export const TotpCodeRequestSchema = z.object({
+  code: z.string().regex(/^\d{6}$/),
+});
+export type TotpCodeRequest = z.infer<typeof TotpCodeRequestSchema>;
+
+export const RecoveryCodesResponseSchema = z.object({
+  recovery_codes: z.array(z.string().min(6)),
+});
+export type RecoveryCodesResponse = z.infer<typeof RecoveryCodesResponseSchema>;
+
+export const PasskeyRegisterOptionsResponseSchema = z.object({
+  challenge: z.string().min(16),
+  rp_id: z.string().min(1),
+  rp_name: z.string().min(1),
+  user_id: z.string().uuid(),
+  user_name: z.string().min(1),
+});
+export type PasskeyRegisterOptionsResponse = z.infer<typeof PasskeyRegisterOptionsResponseSchema>;
+
+export const PasskeyRegisterVerifyRequestSchema = z.object({
+  challenge: z.string().min(16),
+  credential_id: z.string().min(8).max(256),
+  public_key_spki_b64: z.string().min(16),
+  label: z.string().trim().min(1).max(80).default('Primary Passkey'),
+  transports: z.array(z.string()).default(['internal']),
+});
+export type PasskeyRegisterVerifyRequest = z.infer<typeof PasskeyRegisterVerifyRequestSchema>;
+
+export const PasskeyLoginOptionsRequestSchema = z.object({
+  email: z.string().email().max(254),
+});
+export type PasskeyLoginOptionsRequest = z.infer<typeof PasskeyLoginOptionsRequestSchema>;
+
+export const PasskeyLoginOptionsResponseSchema = z.object({
+  challenge: z.string().min(16),
+  rp_id: z.string().min(1),
+  allow_credentials: z.array(z.string()),
+});
+export type PasskeyLoginOptionsResponse = z.infer<typeof PasskeyLoginOptionsResponseSchema>;
+
+export const PasskeyLoginVerifyRequestSchema = z.object({
+  challenge: z.string().min(16),
+  credential_id: z.string().min(8).max(256),
+  signature_b64: z.string().min(16),
+  device_name: z.string().trim().min(1).max(120).optional(),
+});
+export type PasskeyLoginVerifyRequest = z.infer<typeof PasskeyLoginVerifyRequestSchema>;
+
+export const OAuthProviderSchema = z.enum(['mock_oidc', 'google', 'github', 'apple']);
+export type OAuthProvider = z.infer<typeof OAuthProviderSchema>;
+
+export const OAuthStartQuerySchema = z.object({
+  redirect_to: z.string().max(512).optional(),
+  code_challenge: z.string().min(16).optional(),
+});
+export type OAuthStartQuery = z.infer<typeof OAuthStartQuerySchema>;
+
+export const OAuthStartResponseSchema = z.object({
+  provider: OAuthProviderSchema,
+  authorization_url: z.string().url(),
+  state: z.string().min(16),
+  dev_code_verifier: z.string().optional(),
+  dev_code: z.string().optional(),
+});
+export type OAuthStartResponse = z.infer<typeof OAuthStartResponseSchema>;
+
+export const OAuthCallbackRequestSchema = z.object({
+  code: z.string().min(8),
+  state: z.string().min(16),
+  code_verifier: z.string().min(16),
+  email: z.string().email().optional(),
+  display_name: z.string().trim().min(1).max(100).optional(),
+  redirect_to: z.string().max(512).optional(),
+  device_name: z.string().trim().min(1).max(120).optional(),
+});
+export type OAuthCallbackRequest = z.infer<typeof OAuthCallbackRequestSchema>;
+
+export const UpdateProfileRequestSchema = z.object({
+  display_name: z.string().trim().min(1).max(100).optional(),
+  locale: z.enum(['en', 'he']).optional(),
+  timezone: z.string().min(1).max(64).optional(),
+  regional_prefs: RegionalPrefsSchema.optional(),
+  notification_prefs: z
+    .object({
+      transactional: z.boolean().optional(),
+      marketing: z.boolean().optional(),
+    })
+    .optional(),
+  new_email: z.string().email().max(254).optional(),
+});
+export type UpdateProfileRequest = z.infer<typeof UpdateProfileRequestSchema>;
+
+export const SessionSummarySchema = z.object({
+  id: z.string().uuid(),
+  family_id: z.string().uuid(),
+  device_name: z.string(),
+  user_agent: z.string(),
+  ip_address: z.string(),
+  current: z.boolean(),
+  last_active_at: z.string().datetime(),
+  expires_at: z.string().datetime(),
+  created_at: z.string().datetime(),
+});
+export type SessionSummary = z.infer<typeof SessionSummarySchema>;
+
+export const LinkedIdentitySchema = z.object({
+  id: z.string().uuid(),
+  provider: OAuthProviderSchema,
+  provider_subject: z.string().min(1),
+  provider_email: z.string().nullable(),
+  created_at: z.string().datetime(),
+});
+export type LinkedIdentity = z.infer<typeof LinkedIdentitySchema>;
+
+export const LinkIdentityRequestSchema = z.object({
+  provider: OAuthProviderSchema,
+  provider_subject: z.string().min(1).max(200),
+  provider_email: z.string().email().max(254),
+});
+export type LinkIdentityRequest = z.infer<typeof LinkIdentityRequestSchema>;
+
+export const GdprExportJobSchema = z.object({
+  id: z.string().uuid(),
+  status: z.enum(['queued', 'processing', 'completed', 'failed']),
+  progress_pct: z.number().int().min(0).max(100),
+  object_key: z.string().nullable(),
+  json_payload: z.record(z.string(), z.unknown()).nullable(),
+  csv_payload: z.string().nullable(),
+  created_at: z.string().datetime(),
+  completed_at: z.string().datetime().nullable(),
+});
+export type GdprExportJob = z.infer<typeof GdprExportJobSchema>;
+
+export const AccountDeletionRequestSchema = z.object({
+  email: z.string().email().max(254),
+});
+export type AccountDeletionRequest = z.infer<typeof AccountDeletionRequestSchema>;
+
+export const AccountDeletionRequestResponseSchema = z.object({
+  accepted: z.literal(true),
+  dev_deletion_token: z.string().optional(),
+});
+export type AccountDeletionRequestResponse = z.infer<typeof AccountDeletionRequestResponseSchema>;
+
+export const AccountDeletionConfirmSchema = z.object({
+  token: z.string().min(12),
+});
+export type AccountDeletionConfirm = z.infer<typeof AccountDeletionConfirmSchema>;
+
+export const JwksKeySchema = z.object({
+  kty: z.literal('OKP'),
+  crv: z.literal('Ed25519'),
+  alg: z.literal('EdDSA'),
+  use: z.literal('sig'),
+  kid: z.string().min(1),
+  x: z.string().min(1),
+});
+export type JwksKey = z.infer<typeof JwksKeySchema>;
+
+export const JwksResponseSchema = z.object({
+  keys: z.array(JwksKeySchema),
+});
+export type JwksResponse = z.infer<typeof JwksResponseSchema>;
+
+export const RbacActionSchema = z.enum([
+  'workspace:read',
+  'workspace:manage',
+  'member:invite',
+  'item:write',
+  'admin:access',
+]);
+export type RbacAction = z.infer<typeof RbacActionSchema>;
+
+export const RbacCheckResponseSchema = z.object({
+  allowed: z.boolean(),
+  role: z.string().min(1),
+  action: RbacActionSchema,
+  reason: z.string().optional(),
+});
+export type RbacCheckResponse = z.infer<typeof RbacCheckResponseSchema>;
 
 /** WebSocket event envelope (pubsub:tenant:{wid} -> -gw WS gateway). */
 export const WsEventTypeSchema = z.enum([

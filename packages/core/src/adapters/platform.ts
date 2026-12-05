@@ -35,6 +35,10 @@ export const queryKeys = {
   systemMeta: ['system', 'meta'] as const,
   readiness: ['system', 'readyz'] as const,
   publicConfig: ['system', 'config'] as const,
+  me: ['auth', 'me'] as const,
+  sessions: ['auth', 'sessions'] as const,
+  identities: ['auth', 'identities'] as const,
+  exportJob: (jobId: string) => ['account', 'export', jobId] as const,
   workspaces: ['workspaces'] as const,
   workspace: (wid: string) => ['workspaces', wid] as const,
 } as const;

@@ -80,6 +80,7 @@ export interface SystemStatusViewProps {
   onToggleTheme?: () => void;
   onToggleLocale?: () => void;
   onRefresh?: () => void;
+  children?: React.ReactNode;
 }
 
 export function SystemStatusDashboard({
@@ -92,6 +93,7 @@ export function SystemStatusDashboard({
   onToggleTheme,
   onToggleLocale,
   onRefresh,
+  children,
 }: SystemStatusViewProps) {
   const i18n = createFfappI18n(locale);
   const dir = getDirection(locale);
@@ -241,6 +243,8 @@ export function SystemStatusDashboard({
               </dl>
             </Card>
           ) : null}
+
+          {children}
         </main>
       </div>
     </div>

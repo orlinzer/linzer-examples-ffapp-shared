@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
+  createAuthSessionStore,
   createConsentStore,
   createFfappI18n,
   enMessages,
@@ -7,6 +8,7 @@ import {
   formatDistance,
   getDirection,
   heMessages,
+  validateSafeRedirect,
 } from '../index';
 
 describe('@ffapp/core', () => {
@@ -29,11 +31,60 @@ describe('@ffapp/core', () => {
     expect(Object.keys(enMessages)).toEqual(Object.keys(heMessages));
     expect(Object.keys(enMessages.common)).toEqual(Object.keys(heMessages.common));
     expect(Object.keys(enMessages.status)).toEqual(Object.keys(heMessages.status));
+    expect(Object.keys(enMessages.auth)).toEqual(Object.keys(heMessages.auth));
     expect(getDirection('en')).toBe('ltr');
     expect(getDirection('he')).toBe('rtl');
 
     const i18n = createFfappI18n('he');
     expect(i18n.t('common.brand')).toBe(heMessages.common.brand);
+  });
+
+  it('validates safe internal and deep-link redirects while blocking open redirects (FR-AUTH-009)', () => {
+    expect(validateSafeRedirect('/w/linzer-public-showcase?tab=items')).toBe('/w/linzer-public-showcase?tab=items');
+    expect(validateSafeRedirect('linzerhub://w/linzer-public-showcase')).toBe('linzerhub://w/linzer-public-showcase');
+    expect(validateSafeRedirect('https://evil.example.com')).toBe('/');
+    expect(validateSafeRedirect('//evil.example.com')).toBe('/');
+    expect(validateSafeRedirect('javascript:alert(1)')).toBe('/');
+  });
+
+  it('purges local secure credentials and offline caches upon session clear (NFR-SEC-002)', async () => {
+    const clearAll = vi.fn().mockResolvedValue(undefined);
+    const setToken = vi.fn().mockResolvedValue(undefined);
+    const purgeAllUserData = vi.fn().mockResolvedValue(undefined);
+
+    const store = createAuthSessionStore({
+      secureAuth: { getToken: async () => null, setToken, clearAll },
+      storage: { getItem: async () => null, setItem: async () => undefined, purgeAllUserData },
+    });
+
+    await store.setSession({
+      accessToken: 'jwt-123',
+      user: {
+        id: '00000000-0000-7000-8000-000000000001',
+        email: 'free@linzerhub.local',
+        email_verified: true,
+        phone_e164: null,
+        display_name: 'Free Persona',
+        locale: 'en',
+        timezone: 'UTC',
+        regional_prefs: { unit_system: 'metric', clock: '24h', week_start: 'mon', currency: 'USD' },
+        notification_prefs: { security_alerts: true, transactional: true, marketing: false },
+        is_guest: false,
+        is_system_admin: false,
+        mfa_enabled: false,
+        passkey_count: 0,
+        workspaces: [],
+        created_at: new Date().toISOString(),
+      },
+    });
+    expect(setToken).toHaveBeenCalledWith('jwt-123');
+    expect(store.getState().user?.email).toBe('free@linzerhub.local');
+
+    await store.clearSession(false);
+    expect(clearAll).toHaveBeenCalledTimes(1);
+    expect(purgeAllUserData).toHaveBeenCalledTimes(1);
+    expect(store.getState().user).toBeNull();
+    store.destroy();
   });
 
   it('formats currency and distance independently of UI locale', () => {
