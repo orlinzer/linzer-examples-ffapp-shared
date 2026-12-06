@@ -37,13 +37,64 @@ export interface TranslationCatalog {
     deleteAccount: string;
     sessionsTitle: string;
   };
+  workspace: {
+    heading: string;
+    createWorkspace: string;
+    inviteMember: string;
+    searchPlaceholder: string;
+    emptyState: string;
+    offlineBadge: string;
+    wsConnected: string;
+  };
+  editor: {
+    newItem: string;
+    saveDraft: string;
+    publish: string;
+    conflictBanner: string;
+    exportPdf: string;
+    commentsHeading: string;
+  };
+  trash: {
+    heading: string;
+    restore: string;
+    emptyTrash: string;
+    undoDelete: string;
+  };
+  media: {
+    uploadLabel: string;
+    quarantined: string;
+    available: string;
+    infected: string;
+  };
+  admin: {
+    heading: string;
+    usersTab: string;
+    auditTab: string;
+    verifyChain: string;
+  };
+  palette: {
+    title: string;
+    shortcutsHint: string;
+  };
+  onboarding: {
+    heading: string;
+    starterTemplates: string;
+    dismissCoachMark: string;
+  };
+  changelog: {
+    heading: string;
+  };
+  regional: {
+    heading: string;
+    savePrefs: string;
+  };
 }
 
 export const enMessages: TranslationCatalog = {
   common: {
     brand: 'Linzer Hub',
     tagline: 'Multi-Tenant Collaborative Workspace & Ops Hub',
-    stageBadge: 'Stage 2 — Identity, Sessions & GDPR (v0.2.0)',
+    stageBadge: 'Stage 3 — Core Workspace, Multi-Tenancy & Real-Time (v0.3.0)',
     themeLight: 'Light',
     themeDark: 'Dark',
     localeToggle: 'עברית (RTL)',
@@ -73,13 +124,64 @@ export const enMessages: TranslationCatalog = {
     deleteAccount: 'Delete Account',
     sessionsTitle: 'Active Devices & Sessions',
   },
+  workspace: {
+    heading: 'Workspaces & Items',
+    createWorkspace: 'New Workspace',
+    inviteMember: 'Invite Member',
+    searchPlaceholder: 'Search items (full-text)...',
+    emptyState: 'No matching items yet. Start from a template or create a new item.',
+    offlineBadge: 'Offline Queue',
+    wsConnected: 'Live Sync Active',
+  },
+  editor: {
+    newItem: 'Create Item',
+    saveDraft: 'Draft Autosaved',
+    publish: 'Save Changes',
+    conflictBanner: 'Concurrent edit conflict (412 ETag). Reload latest or force overwrite.',
+    exportPdf: 'Export PDF',
+    commentsHeading: 'Discussion & Activity',
+  },
+  trash: {
+    heading: 'Recycle Bin',
+    restore: 'Restore',
+    emptyTrash: 'Empty Trash',
+    undoDelete: 'Undo Move to Trash',
+  },
+  media: {
+    uploadLabel: 'Attach Media (EXIF Strip + AV Scan)',
+    quarantined: 'Quarantined',
+    available: 'Clean / Available',
+    infected: 'Blocked (Malware Detected)',
+  },
+  admin: {
+    heading: 'System Admin Console',
+    usersTab: 'Users & Workspaces',
+    auditTab: 'Audit Logs',
+    verifyChain: 'Verify Hash Chain',
+  },
+  palette: {
+    title: 'Command Palette (Ctrl/Cmd+K)',
+    shortcutsHint: 'Keyboard Shortcuts (?)',
+  },
+  onboarding: {
+    heading: 'Getting Started Checklist',
+    starterTemplates: 'Starter Templates',
+    dismissCoachMark: 'Got it',
+  },
+  changelog: {
+    heading: "What's New in Linzer Hub",
+  },
+  regional: {
+    heading: 'Regional & Timezone Preferences',
+    savePrefs: 'Save Preferences',
+  },
 };
 
 export const heMessages: TranslationCatalog = {
   common: {
     brand: 'לינזר האב',
     tagline: 'מרחב עבודה שיתופי מרובה-דיירים ותפעול',
-    stageBadge: 'שלב 2 — זהות, סשנים ואבטחה (v0.2.0)',
+    stageBadge: 'שלב 3 — מרחבי עבודה, מדיה וסנכרון חי (v0.3.0)',
     themeLight: 'בהיר',
     themeDark: 'כהה',
     localeToggle: 'English (LTR)',
@@ -108,6 +210,57 @@ export const heMessages: TranslationCatalog = {
     exportData: 'הורד את המידע שלי (GDPR)',
     deleteAccount: 'מחק חשבון',
     sessionsTitle: 'מכשירים וסשנים פעילים',
+  },
+  workspace: {
+    heading: 'מרחבי עבודה ופריטים',
+    createWorkspace: 'מרחב עבודה חדש',
+    inviteMember: 'הזמן חבר',
+    searchPlaceholder: 'חיפוש מלא בפריטים...',
+    emptyState: 'אין פריטים תואמים עדיין. התחל מתבנית או צור פריט חדש.',
+    offlineBadge: 'תור לא מקוון',
+    wsConnected: 'סנכרון חי פעיל',
+  },
+  editor: {
+    newItem: 'צור פריט',
+    saveDraft: 'טיוטה נשמרה אוטומטית',
+    publish: 'שמור שינויים',
+    conflictBanner: 'התנגשות עריכה מקבילה (412 ETag). טען מחדש או דרוס בכפייה.',
+    exportPdf: 'ייצא ל-PDF',
+    commentsHeading: 'תגובות ופעילות',
+  },
+  trash: {
+    heading: 'סל מיחזור',
+    restore: 'שחזר',
+    emptyTrash: 'רוקן אשפה',
+    undoDelete: 'בטל מחיקה',
+  },
+  media: {
+    uploadLabel: 'צירוף מדיה (ניקוי EXIF + סריקה)',
+    quarantined: 'בהסגר לסריקה',
+    available: 'נקי / זמין',
+    infected: 'נחסם (זוהתה נוזקה)',
+  },
+  admin: {
+    heading: 'מסוף ניהול מערכת',
+    usersTab: 'משתמשים ומרחבים',
+    auditTab: 'יומני ביקורת',
+    verifyChain: 'אמת שרשרת גיבוב',
+  },
+  palette: {
+    title: 'פלטת פקודות (Ctrl/Cmd+K)',
+    shortcutsHint: 'קיצורי מקלדת (?)',
+  },
+  onboarding: {
+    heading: 'רשימת התחלה מהירה',
+    starterTemplates: 'תבניות התחלה',
+    dismissCoachMark: 'הבנתי',
+  },
+  changelog: {
+    heading: 'מה חדש ב-Linzer Hub',
+  },
+  regional: {
+    heading: 'העדפות אזוריות וזמן',
+    savePrefs: 'שמור העדפות',
   },
 };
 

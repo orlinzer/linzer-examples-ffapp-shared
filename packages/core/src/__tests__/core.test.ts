@@ -3,6 +3,7 @@ import {
   createAuthSessionStore,
   createConsentStore,
   createFfappI18n,
+  createWorkspaceCacheStore,
   enMessages,
   formatCurrency,
   formatDistance,
@@ -32,6 +33,15 @@ describe('@ffapp/core', () => {
     expect(Object.keys(enMessages.common)).toEqual(Object.keys(heMessages.common));
     expect(Object.keys(enMessages.status)).toEqual(Object.keys(heMessages.status));
     expect(Object.keys(enMessages.auth)).toEqual(Object.keys(heMessages.auth));
+    expect(Object.keys(enMessages.workspace)).toEqual(Object.keys(heMessages.workspace));
+    expect(Object.keys(enMessages.editor)).toEqual(Object.keys(heMessages.editor));
+    expect(Object.keys(enMessages.trash)).toEqual(Object.keys(heMessages.trash));
+    expect(Object.keys(enMessages.media)).toEqual(Object.keys(heMessages.media));
+    expect(Object.keys(enMessages.admin)).toEqual(Object.keys(heMessages.admin));
+    expect(Object.keys(enMessages.palette)).toEqual(Object.keys(heMessages.palette));
+    expect(Object.keys(enMessages.onboarding)).toEqual(Object.keys(heMessages.onboarding));
+    expect(Object.keys(enMessages.changelog)).toEqual(Object.keys(heMessages.changelog));
+    expect(Object.keys(enMessages.regional)).toEqual(Object.keys(heMessages.regional));
     expect(getDirection('en')).toBe('ltr');
     expect(getDirection('he')).toBe('rtl');
 
@@ -117,5 +127,42 @@ describe('@ffapp/core', () => {
         currency: 'USD',
       }),
     ).toContain('29');
+  });
+
+  it('queues offline mutations idempotently, saves drafts, and purges local state (FR-UX-005/021, NFR-SEC-002)', async () => {
+    const storeMap = new Map<string, string>();
+    const purgeAllUserData = vi.fn(async () => {
+      storeMap.clear();
+    });
+    const cache = createWorkspaceCacheStore({
+      getItem: async (k) => storeMap.get(k) ?? null,
+      setItem: async (k, v) => {
+        storeMap.set(k, v);
+      },
+      purgeAllUserData,
+    });
+
+    await cache.saveDraft('new:ws1', 'Offline Spec', '# Body');
+    await cache.enqueueMutation({
+      idempotencyKey: '00000000-0000-7000-8000-000000000901',
+      method: 'POST',
+      path: '/api/v1/workspaces/ws1/items',
+      body: { title: 'Offline Spec' },
+    });
+    await cache.enqueueMutation({
+      idempotencyKey: '00000000-0000-7000-8000-000000000901',
+      method: 'POST',
+      path: '/api/v1/workspaces/ws1/items',
+      body: { title: 'Offline Spec' },
+    });
+
+    expect(cache.getState().outbox).toHaveLength(1);
+    const flushed = await cache.flushOutbox(async () => true);
+    expect(flushed).toEqual({ sent: 1, remaining: 0 });
+    expect(cache.getState().drafts['new:ws1']?.title).toBe('Offline Spec');
+
+    await cache.purgeAllUserData();
+    expect(purgeAllUserData).toHaveBeenCalledTimes(1);
+    expect(Object.keys(cache.getState().drafts)).toHaveLength(0);
   });
 });

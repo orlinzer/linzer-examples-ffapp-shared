@@ -11,6 +11,7 @@ import { createCrossTabSyncChannel, createFfappI18n, validateSafeRedirect, type 
 import { KeyRound, LogOut, ShieldCheck, Trash2, UserCheck, UserPlus } from 'lucide-react';
 import { Button } from './Button';
 import { Card, StatusPill } from './SystemStatusDashboard';
+import { apiRequestJson } from '../lib/http';
 
 export interface AuthAccountPanelProps {
   apiBaseUrl: string;
@@ -19,19 +20,9 @@ export interface AuthAccountPanelProps {
   onLoadToken?: () => Promise<string | null>;
   onSaveToken?: (token: string) => Promise<void>;
   onPurgeLocalData?: () => Promise<void>;
+  onAuthChanged?: (user: UserProfile | null, accessToken: string | null) => void;
   redirectTo?: string;
   footerSlot?: React.ReactNode;
-}
-
-function readCookie(name: string): string | null {
-  if (typeof document === 'undefined') {
-    return null;
-  }
-  const match = document.cookie
-    .split(';')
-    .map((c) => c.trim())
-    .find((c) => c.startsWith(`${name}=`));
-  return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
 }
 
 export function AuthAccountPanel({
@@ -41,6 +32,7 @@ export function AuthAccountPanel({
   onLoadToken,
   onSaveToken,
   onPurgeLocalData,
+  onAuthChanged,
   redirectTo,
   footerSlot,
 }: AuthAccountPanelProps) {
@@ -66,44 +58,14 @@ export function AuthAccountPanel({
   const [busy, setBusy] = React.useState(false);
 
   const apiFetch = React.useCallback(
-    async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
-      const base = apiBaseUrl || (typeof window !== 'undefined' ? window.location.origin : '');
-      const headers: Record<string, string> = {
-        accept: 'application/json',
-        ...(init.headers as Record<string, string> | undefined),
-      };
-      if (init.body !== undefined && !headers['content-type']) {
-        headers['content-type'] = 'application/json';
-      }
-      if (mode === 'bearer' && bearerToken) {
-        headers['authorization'] = `Bearer ${bearerToken}`;
-      }
-      if (mode === 'cookie') {
-        const csrf = readCookie('ffapp_csrf');
-        if (csrf && (init.method || 'GET').toUpperCase() !== 'GET') {
-          headers['x-csrf-token'] = csrf;
-        }
-      }
-
-      const res = await fetch(`${base}${path}`, {
-        ...init,
-        headers,
-        credentials: mode === 'cookie' ? 'include' : 'omit',
-      });
-      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-      if (!res.ok) {
-        const msg =
-          typeof data['detail'] === 'string'
-            ? data['detail']
-            : typeof data['message'] === 'string'
-              ? data['message']
-              : `HTTP ${res.status}`;
-        throw new Error(msg);
-      }
-      return data as T;
-    },
+    async <T,>(path: string, init: RequestInit = {}): Promise<T> =>
+      apiRequestJson<T>(apiBaseUrl, mode, bearerToken, path, init),
     [apiBaseUrl, bearerToken, mode],
   );
+
+  React.useEffect(() => {
+    onAuthChanged?.(user, bearerToken);
+  }, [user, bearerToken, onAuthChanged]);
 
   const refreshProfileAndSessions = React.useCallback(
     async (explicitToken?: string) => {

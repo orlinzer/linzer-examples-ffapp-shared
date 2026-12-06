@@ -42,3 +42,7 @@ export function formatDistance(meters: number, prefs: RegionalPrefs = DEFAULT_RE
   const km = meters / 1000;
   return `${new Intl.NumberFormat(prefs.locale, { maximumFractionDigits: 1 }).format(km)} km`;
 }
+
+export const formatRegionalDateTime = formatDateTime;
+export const formatRegionalCurrency = formatCurrency;
+export const formatRegionalDistance = formatDistance;

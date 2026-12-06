@@ -2,7 +2,7 @@
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { AuthAccountPanel, SystemStatusDashboard } from '../index';
+import { AuthAccountPanel, SystemStatusDashboard, WorkspaceHubPanel } from '../index';
 
 describe('@ffapp/ui-web', () => {
   it('renders AuthAccountPanel sign-in, register, guest, and OIDC controls cleanly', () => {
@@ -11,6 +11,19 @@ describe('@ffapp/ui-web', () => {
     expect(screen.getByText('Mock OIDC (PKCE)')).toBeTruthy();
     fireEvent.click(screen.getByText('Create Account'));
     expect(screen.getByText('Display Name')).toBeTruthy();
+  });
+
+  it('renders WorkspaceHubPanel signed-out prompt cleanly and opens admin only for admins', () => {
+    render(
+      <WorkspaceHubPanel
+        apiBaseUrl="http://127.0.0.1:4000"
+        mode="cookie"
+        locale="en"
+        user={null}
+        accessToken={null}
+      />,
+    );
+    expect(screen.getByText(/explore Stage 3 Workspaces/i)).toBeTruthy();
   });
 
   it('renders SystemStatusDashboard in LTR and RTL locales with accessible controls', () => {

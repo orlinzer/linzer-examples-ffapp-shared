@@ -44,13 +44,16 @@ export function StatusPill({ status, label }: { status: DependencyStatus; label:
 
 export function Card({
   title,
+  className,
   children,
 }: {
   title?: string;
+  className?: string;
   children: React.ReactNode;
 }) {
   return (
     <section
+      className={className}
       style={{
         backgroundColor: 'var(--ffapp-bg-surface, #ffffff)',
         color: 'var(--ffapp-text-primary, #0f172a)',

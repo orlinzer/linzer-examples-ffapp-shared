@@ -41,4 +41,9 @@ export const queryKeys = {
   exportJob: (jobId: string) => ['account', 'export', jobId] as const,
   workspaces: ['workspaces'] as const,
   workspace: (wid: string) => ['workspaces', wid] as const,
+  workspaceItems: (wid: string) => ['workspaces', wid, 'items'] as const,
+  workspaceTrash: (wid: string) => ['workspaces', wid, 'trash'] as const,
+  itemComments: (wid: string, itemId: string) => ['workspaces', wid, 'items', itemId, 'comments'] as const,
+  changelog: ['system', 'changelog'] as const,
+  adminAuditLogs: ['admin', 'audit-logs'] as const,
 } as const;

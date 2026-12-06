@@ -468,8 +468,12 @@ export type RbacCheckResponse = z.infer<typeof RbacCheckResponseSchema>;
 
 /** WebSocket event envelope (pubsub:tenant:{wid} -> -gw WS gateway). */
 export const WsEventTypeSchema = z.enum([
+  'item.created',
   'item.updated',
+  'item.deleted',
   'comment.created',
+  'media.ready',
+  'media.infected',
   'presence.changed',
   'notification.created',
   'job.progress',
@@ -505,3 +509,296 @@ export const ConsentStateSchema = z.object({
   updated_at: z.string().datetime().optional(),
 });
 export type ConsentState = z.infer<typeof ConsentStateSchema>;
+
+/** Stage 3 Workspaces, Invites, Items, Search, Comments, Media, Imports, Admin & Realtime DTOs. */
+export const CreateWorkspaceRequestSchema = z.object({
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9][a-z0-9-]{2,48}[a-z0-9]$/)
+    .optional(),
+  name: z.string().trim().min(2).max(80),
+  description: z.string().trim().max(500).default(''),
+  is_public_hub: z.boolean().default(false),
+});
+export type CreateWorkspaceRequest = z.infer<typeof CreateWorkspaceRequestSchema>;
+
+export const UpdateWorkspaceRequestSchema = z.object({
+  name: z.string().trim().min(2).max(80).optional(),
+  description: z.string().trim().max(500).optional(),
+  is_public_hub: z.boolean().optional(),
+});
+export type UpdateWorkspaceRequest = z.infer<typeof UpdateWorkspaceRequestSchema>;
+
+export const WorkspaceMemberDtoSchema = z.object({
+  user_id: z.string().uuid(),
+  email: z.string().email(),
+  display_name: z.string().min(1),
+  role: WorkspaceRoleSchema,
+  joined_at: z.string().datetime(),
+});
+export type WorkspaceMemberDto = z.infer<typeof WorkspaceMemberDtoSchema>;
+
+export const WorkspaceDtoSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string(),
+  is_public_hub: z.boolean(),
+  owner_user_id: z.string().uuid(),
+  role: WorkspaceRoleSchema.optional(),
+  member_count: z.number().int().nonnegative().optional(),
+  item_count: z.number().int().nonnegative().optional(),
+  created_at: z.string().datetime(),
+});
+export type WorkspaceDto = z.infer<typeof WorkspaceDtoSchema>;
+
+export const WorkspaceInviteRequestSchema = z.object({
+  email: z.string().email().max(254),
+  role: WorkspaceRoleSchema.default('member'),
+});
+export type WorkspaceInviteRequest = z.infer<typeof WorkspaceInviteRequestSchema>;
+
+export const WorkspaceInviteResponseSchema = z.object({
+  id: z.string().uuid(),
+  workspace_id: z.string().uuid(),
+  email: z.string().email(),
+  role: WorkspaceRoleSchema,
+  expires_at: z.string().datetime(),
+  dev_invite_token: z.string().optional(),
+});
+export type WorkspaceInviteResponse = z.infer<typeof WorkspaceInviteResponseSchema>;
+
+export const AcceptInviteResponseSchema = z.object({
+  accepted: z.literal(true),
+  workspace: WorkspaceDtoSchema,
+  role: WorkspaceRoleSchema,
+});
+export type AcceptInviteResponse = z.infer<typeof AcceptInviteResponseSchema>;
+
+export const ItemKindSchema = z.enum(['doc', 'note', 'task', 'event']);
+export type ItemKind = z.infer<typeof ItemKindSchema>;
+
+export const ItemStatusSchema = z.enum(['draft', 'open', 'in_progress', 'done', 'archived']);
+export type ItemStatus = z.infer<typeof ItemStatusSchema>;
+
+export const CreateItemRequestSchema = z.object({
+  kind: ItemKindSchema.default('doc'),
+  title: z.string().trim().min(1).max(200),
+  body_markdown: z.string().max(50_000).default(''),
+  visibility: VisibilitySchema.default('private'),
+  status: ItemStatusSchema.default('open'),
+  tags: z.array(z.string().trim().min(1).max(40)).max(12).default([]),
+});
+export type CreateItemRequest = z.infer<typeof CreateItemRequestSchema>;
+
+export const UpdateItemRequestSchema = z.object({
+  kind: ItemKindSchema.optional(),
+  title: z.string().trim().min(1).max(200).optional(),
+  body_markdown: z.string().max(50_000).optional(),
+  visibility: VisibilitySchema.optional(),
+  status: ItemStatusSchema.optional(),
+  tags: z.array(z.string().trim().min(1).max(40)).max(12).optional(),
+});
+export type UpdateItemRequest = z.infer<typeof UpdateItemRequestSchema>;
+
+export const ItemDtoSchema = z.object({
+  id: z.string().uuid(),
+  tenant_id: z.string().uuid(),
+  author_id: z.string().uuid(),
+  author_name: z.string().optional(),
+  kind: ItemKindSchema,
+  title: z.string().min(1),
+  body_markdown: z.string(),
+  body_html_sanitized: z.string(),
+  visibility: VisibilitySchema,
+  status: ItemStatusSchema,
+  tags: z.array(z.string()),
+  version: z.number().int().positive(),
+  etag: z.string().min(2),
+  deleted_at: z.string().datetime().nullable(),
+  created_at: z.string().datetime(),
+  updated_at: z.string().datetime(),
+});
+export type ItemDto = z.infer<typeof ItemDtoSchema>;
+
+export const ItemListResponseSchema = z.object({
+  data: z.array(ItemDtoSchema),
+  page: PaginationCursorSchema,
+});
+export type ItemListResponse = z.infer<typeof ItemListResponseSchema>;
+
+export const SearchItemsQuerySchema = z.object({
+  q: z.string().trim().max(200).optional(),
+  kind: ItemKindSchema.optional(),
+  visibility: VisibilitySchema.optional(),
+  tag: z.string().trim().max(40).optional(),
+  cursor: z.string().optional(),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+});
+export type SearchItemsQuery = z.infer<typeof SearchItemsQuerySchema>;
+
+export const SavedSearchDtoSchema = z.object({
+  id: z.string().uuid(),
+  tenant_id: z.string().uuid(),
+  user_id: z.string().uuid(),
+  name: z.string().min(1).max(80),
+  query_params: z.record(z.string(), z.unknown()),
+  created_at: z.string().datetime(),
+});
+export type SavedSearchDto = z.infer<typeof SavedSearchDtoSchema>;
+
+export const CreateSavedSearchRequestSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  query_params: z.record(z.string(), z.unknown()),
+});
+export type CreateSavedSearchRequest = z.infer<typeof CreateSavedSearchRequestSchema>;
+
+export const TrashEmptyResponseSchema = z.object({
+  purged_count: z.number().int().nonnegative(),
+});
+export type TrashEmptyResponse = z.infer<typeof TrashEmptyResponseSchema>;
+
+export const ItemCommentDtoSchema = z.object({
+  id: z.string().uuid(),
+  tenant_id: z.string().uuid(),
+  item_id: z.string().uuid(),
+  parent_comment_id: z.string().uuid().nullable(),
+  author_id: z.string().uuid(),
+  author_name: z.string(),
+  body_markdown: z.string(),
+  body_html_sanitized: z.string(),
+  created_at: z.string().datetime(),
+  edited_at: z.string().datetime().nullable(),
+});
+export type ItemCommentDto = z.infer<typeof ItemCommentDtoSchema>;
+
+export const CreateCommentRequestSchema = z.object({
+  body_markdown: z.string().trim().min(1).max(4000),
+  parent_comment_id: z.string().uuid().nullable().optional(),
+});
+export type CreateCommentRequest = z.infer<typeof CreateCommentRequestSchema>;
+
+export const ToggleReactionRequestSchema = z.object({
+  emoji: z.string().trim().min(1).max(16),
+  comment_id: z.string().uuid().nullable().optional(),
+});
+export type ToggleReactionRequest = z.infer<typeof ToggleReactionRequestSchema>;
+
+export const ItemReactionSummarySchema = z.object({
+  emoji: z.string().min(1),
+  count: z.number().int().nonnegative(),
+  viewer_reacted: z.boolean(),
+});
+export type ItemReactionSummary = z.infer<typeof ItemReactionSummarySchema>;
+
+export const ItemActivityDtoSchema = z.object({
+  id: z.string().uuid(),
+  action: z.string().min(1),
+  actor_id: z.string().uuid(),
+  actor_name: z.string().optional(),
+  diff_summary: z.record(z.string(), z.unknown()),
+  created_at: z.string().datetime(),
+});
+export type ItemActivityDto = z.infer<typeof ItemActivityDtoSchema>;
+
+export const FollowStatusResponseSchema = z.object({
+  following: z.boolean(),
+  follower_id: z.string().uuid(),
+  followee_id: z.string().uuid(),
+});
+export type FollowStatusResponse = z.infer<typeof FollowStatusResponseSchema>;
+
+export const PublicWorkspaceHubSchema = z.object({
+  workspace: WorkspaceDtoSchema,
+  items: z.array(ItemDtoSchema),
+});
+export type PublicWorkspaceHub = z.infer<typeof PublicWorkspaceHubSchema>;
+
+export const MediaScanStatusSchema = z.enum(['quarantined', 'scanning', 'available', 'infected', 'rejected']);
+export type MediaScanStatus = z.infer<typeof MediaScanStatusSchema>;
+
+export const MediaPresignRequestSchema = z.object({
+  filename: z.string().trim().min(1).max(180),
+  mime_type: z.string().trim().min(3).max(100),
+  size_bytes: z.number().int().positive().max(10_485_760),
+  item_id: z.string().uuid().nullable().optional(),
+});
+export type MediaPresignRequest = z.infer<typeof MediaPresignRequestSchema>;
+
+export const MediaAssetDtoSchema = z.object({
+  id: z.string().uuid(),
+  tenant_id: z.string().uuid(),
+  uploader_id: z.string().uuid(),
+  item_id: z.string().uuid().nullable(),
+  object_key: z.string().min(1),
+  filename: z.string().optional(),
+  mime_type: z.string().min(1),
+  size_bytes: z.number().int().nonnegative(),
+  blurhash: z.string().nullable(),
+  scan_status: MediaScanStatusSchema,
+  exif_stripped: z.boolean(),
+  created_at: z.string().datetime(),
+});
+export type MediaAssetDto = z.infer<typeof MediaAssetDtoSchema>;
+
+export const MediaPresignResponseSchema = z.object({
+  asset: MediaAssetDtoSchema,
+  upload_path: z.string().min(1),
+  expires_in_sec: z.number().int().positive(),
+});
+export type MediaPresignResponse = z.infer<typeof MediaPresignResponseSchema>;
+
+export const CreateImportRequestSchema = z.object({
+  format: z.enum(['csv', 'json']),
+  payload: z.string().min(2).max(200_000),
+});
+export type CreateImportRequest = z.infer<typeof CreateImportRequestSchema>;
+
+export const ImportJobDtoSchema = z.object({
+  id: z.string().uuid(),
+  tenant_id: z.string().uuid(),
+  kind: z.string().min(1),
+  status: z.enum(['queued', 'processing', 'completed', 'failed']),
+  progress_pct: z.number().int().min(0).max(100),
+  created_items: z.number().int().nonnegative().optional(),
+  error_detail: z.string().nullable(),
+  created_at: z.string().datetime(),
+});
+export type ImportJobDto = z.infer<typeof ImportJobDtoSchema>;
+
+export const ChangelogEntrySchema = z.object({
+  version: z.string().min(1),
+  date: z.string().min(1),
+  title: z.string().min(1),
+  highlights: z.array(z.string().min(1)),
+});
+export type ChangelogEntry = z.infer<typeof ChangelogEntrySchema>;
+
+export const AdminAuditLogDtoSchema = z.object({
+  id: z.string().uuid(),
+  created_at: z.string().datetime(),
+  tenant_id: z.string().uuid().nullable(),
+  actor_hash: z.string().min(1),
+  action: z.string().min(1),
+  target_type: z.string().min(1),
+  target_id: z.string().min(1),
+  metadata: z.record(z.string(), z.unknown()),
+  trace_id: z.string().min(1),
+  row_hash: z.string().min(1),
+});
+export type AdminAuditLogDto = z.infer<typeof AdminAuditLogDtoSchema>;
+
+export const AdminAuditVerifyResponseSchema = z.object({
+  valid: z.boolean(),
+  checked_rows: z.number().int().nonnegative(),
+  broken_at_id: z.string().uuid().nullable(),
+});
+export type AdminAuditVerifyResponse = z.infer<typeof AdminAuditVerifyResponseSchema>;
+
+export const WsTicketResponseSchema = z.object({
+  ticket: z.string().min(16),
+  expires_in: z.number().int().positive(),
+});
+export type WsTicketResponse = z.infer<typeof WsTicketResponseSchema>;

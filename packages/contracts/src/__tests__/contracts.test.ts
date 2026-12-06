@@ -2,12 +2,18 @@ import { describe, expect, it } from 'vitest';
 import {
   AuthTokenResponseSchema,
   ConsentStateSchema,
+  CreateImportRequestSchema,
+  CreateItemRequestSchema,
+  CreateWorkspaceRequestSchema,
   GdprExportJobSchema,
+  ItemDtoSchema,
   LoginRequestSchema,
+  MediaPresignRequestSchema,
   ProblemDetailsSchema,
   RbacCheckResponseSchema,
   RegisterRequestSchema,
   SystemMetaResponseSchema,
+  WsEventEnvelopeSchema,
   createProblemDetails,
 } from '../index';
 
@@ -105,5 +111,64 @@ describe('@ffapp/contracts', () => {
     expect(RbacCheckResponseSchema.parse({ allowed: false, role: 'viewer', action: 'workspace:manage' }).allowed).toBe(
       false,
     );
+  });
+
+  it('validates Stage 3 workspace, item, media, import, and WS event contracts', () => {
+    const wsReq = CreateWorkspaceRequestSchema.parse({
+      name: 'Engineering Core',
+      description: 'Shared workspace',
+      is_public_hub: true,
+    });
+    expect(wsReq.is_public_hub).toBe(true);
+
+    const itemReq = CreateItemRequestSchema.parse({
+      kind: 'doc',
+      title: 'Runbook v1',
+      body_markdown: '# Hello @pro',
+      visibility: 'public',
+      tags: ['ops'],
+    });
+    expect(itemReq.tags).toEqual(['ops']);
+
+    const item = ItemDtoSchema.parse({
+      id: '00000000-0000-7000-8000-000000000401',
+      tenant_id: '00000000-0000-7000-8000-000000000201',
+      author_id: '00000000-0000-7000-8000-000000000003',
+      kind: 'doc',
+      title: 'Runbook v1',
+      body_markdown: '# Hello @pro',
+      body_html_sanitized: '<h1>Hello @pro</h1>',
+      visibility: 'public',
+      status: 'open',
+      tags: ['ops'],
+      version: 1,
+      etag: '"v1"',
+      deleted_at: null,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    });
+    expect(item.etag).toBe('"v1"');
+
+    const media = MediaPresignRequestSchema.parse({
+      filename: 'photo.jpg',
+      mime_type: 'image/jpeg',
+      size_bytes: 2048,
+    });
+    expect(media.size_bytes).toBe(2048);
+
+    const imp = CreateImportRequestSchema.parse({
+      format: 'csv',
+      payload: 'kind,title,body_markdown\ntask,First,Hello',
+    });
+    expect(imp.format).toBe('csv');
+
+    const ev = WsEventEnvelopeSchema.parse({
+      event_id: '00000000-0000-7000-8000-000000000801',
+      type: 'media.ready',
+      tenant_id: '00000000-0000-7000-8000-000000000201',
+      timestamp: new Date().toISOString(),
+      payload: { asset_id: 'a1' },
+    });
+    expect(ev.type).toBe('media.ready');
   });
 });
