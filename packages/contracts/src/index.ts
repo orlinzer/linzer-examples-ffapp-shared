@@ -1068,3 +1068,251 @@ export const DlqJobDtoSchema = z.object({
   replayed_at: z.string().datetime().nullable(),
 });
 export type DlqJobDto = z.infer<typeof DlqJobDtoSchema>;
+
+/** Stage 5 — Billing, Entitlements, Quotas & Ad-Policy Contracts (FR-BILL-001..012, ARC-007, ARC-008, TEC-003). */
+export const BillingProviderKindSchema = z.enum(['stripe', 'apple_iap', 'play_billing', 'local_sim']);
+export type BillingProviderKind = z.infer<typeof BillingProviderKindSchema>;
+
+export const PlanQuotasSchema = z.object({
+  max_seats: z.number().int().nonnegative(),
+  max_items: z.number().int().nonnegative(),
+  max_storage_bytes: z.number().int().nonnegative(),
+  max_ai_tokens_monthly: z.number().int().nonnegative(),
+});
+export type PlanQuotas = z.infer<typeof PlanQuotasSchema>;
+
+export const BillingPlanSchema = z.object({
+  id: z.string().uuid(),
+  code: z.string().min(1),
+  name: z.string().min(1),
+  price_cents: z.number().int().nonnegative(),
+  currency: z.string().min(3).max(3),
+  localized_price: z.string().min(1),
+  interval: z.enum(['month', 'year']),
+  trial_days: z.number().int().nonnegative(),
+  intro_offer_eligible: z.boolean(),
+  quotas: PlanQuotasSchema,
+  cancellation_terms: z.string().min(1),
+  refund_policy_url: z.string().min(1),
+});
+export type BillingPlan = z.infer<typeof BillingPlanSchema>;
+
+export const BillingCatalogResponseSchema = z.object({
+  plans: z.array(BillingPlanSchema),
+  currency: z.string().min(3).max(3),
+  country_code: z.string().min(2).max(2),
+  vat_rate_pct: z.number().nonnegative(),
+});
+export type BillingCatalogResponse = z.infer<typeof BillingCatalogResponseSchema>;
+
+export const CheckoutPreviewRequestSchema = z.object({
+  plan_code: z.string().min(1).max(64),
+  promo_code: z.string().trim().max(32).optional(),
+  currency: z.string().min(3).max(3).default('USD'),
+  country_code: z.string().min(2).max(2).default('US'),
+});
+export type CheckoutPreviewRequest = z.infer<typeof CheckoutPreviewRequestSchema>;
+
+export const CheckoutPricingBreakdownSchema = z.object({
+  plan_code: z.string().min(1),
+  currency: z.string().min(3).max(3),
+  interval: z.enum(['month', 'year']),
+  subtotal_cents: z.number().int().nonnegative(),
+  discount_cents: z.number().int().nonnegative(),
+  vat_rate_pct: z.number().nonnegative(),
+  vat_cents: z.number().int().nonnegative(),
+  total_cents: z.number().int().nonnegative(),
+  promo_applied: z.string().nullable(),
+  auto_renewal_notice: z.string().min(1),
+  cancellation_terms: z.string().min(1),
+  refund_policy_url: z.string().min(1),
+});
+export type CheckoutPricingBreakdown = z.infer<typeof CheckoutPricingBreakdownSchema>;
+
+export const CheckoutRequestSchema = z.object({
+  plan_code: z.string().min(1).max(64),
+  provider: BillingProviderKindSchema.default('local_sim'),
+  promo_code: z.string().trim().max(32).optional(),
+  referral_code: z.string().trim().max(64).optional(),
+  currency: z.string().min(3).max(3).default('USD'),
+  country_code: z.string().min(2).max(2).default('US'),
+});
+export type CheckoutRequest = z.infer<typeof CheckoutRequestSchema>;
+
+export const UsageMeterKeySchema = z.enum(['seats', 'items', 'storage_bytes', 'ai_tokens']);
+export type UsageMeterKey = z.infer<typeof UsageMeterKeySchema>;
+
+export const UsageMeterItemSchema = z.object({
+  meter_key: UsageMeterKeySchema,
+  used_value: z.number().nonnegative(),
+  limit_value: z.number().nonnegative(),
+  percent_used: z.number().min(0).max(100),
+  warning_80: z.boolean(),
+  exceeded_100: z.boolean(),
+  warn_80_sent_at: z.string().datetime().nullable(),
+});
+export type UsageMeterItem = z.infer<typeof UsageMeterItemSchema>;
+
+export const RecoveryBannerKindSchema = z.enum(['none', 'grace_period', 'on_hold', 'past_due', 'revoked']);
+export type RecoveryBannerKind = z.infer<typeof RecoveryBannerKindSchema>;
+
+export const WorkspaceEntitlementResponseSchema = z.object({
+  tenant_id: z.string().uuid(),
+  plan_code: z.string().min(1),
+  plan_name: z.string().min(1),
+  provider: BillingProviderKindSchema,
+  status: SubscriptionStatusSchema,
+  ad_free: z.boolean(),
+  current_period_end: z.string().datetime().nullable(),
+  grace_until: z.string().datetime().nullable(),
+  trial_reminder_sent_at: z.string().datetime().nullable(),
+  recovery_banner: RecoveryBannerKindSchema,
+  quotas: PlanQuotasSchema,
+  meters: z.array(UsageMeterItemSchema),
+});
+export type WorkspaceEntitlementResponse = z.infer<typeof WorkspaceEntitlementResponseSchema>;
+
+export const CheckoutResponseSchema = z.object({
+  checkout_id: z.string().min(1),
+  status: z.enum(['completed', 'requires_action']),
+  checkout_url: z.string().min(1).nullable(),
+  pricing: CheckoutPricingBreakdownSchema,
+  entitlement: WorkspaceEntitlementResponseSchema,
+});
+export type CheckoutResponse = z.infer<typeof CheckoutResponseSchema>;
+
+export const BillingPortalResponseSchema = z.object({
+  portal_url: z.string().min(1),
+  ios_manage_url: z.string().min(1),
+  android_manage_url: z.string().min(1),
+  provider: BillingProviderKindSchema,
+});
+export type BillingPortalResponse = z.infer<typeof BillingPortalResponseSchema>;
+
+export const RestorePurchasesRequestSchema = z.object({
+  provider: BillingProviderKindSchema.default('apple_iap'),
+  receipt_token: z.string().trim().min(4).max(512),
+});
+export type RestorePurchasesRequest = z.infer<typeof RestorePurchasesRequestSchema>;
+
+export const RestorePurchasesResponseSchema = z.object({
+  restored: z.boolean(),
+  entitlement: WorkspaceEntitlementResponseSchema,
+});
+export type RestorePurchasesResponse = z.infer<typeof RestorePurchasesResponseSchema>;
+
+export const PromoValidateRequestSchema = z.object({
+  code: z.string().trim().min(2).max(32),
+});
+export type PromoValidateRequest = z.infer<typeof PromoValidateRequestSchema>;
+
+export const PromoValidateResponseSchema = z.object({
+  code: z.string().min(1),
+  valid: z.boolean(),
+  discount_pct: z.number().int().min(0).max(100),
+  remaining_redemptions: z.number().int().nonnegative(),
+});
+export type PromoValidateResponse = z.infer<typeof PromoValidateResponseSchema>;
+
+export const ReferralAttributionRequestSchema = z.object({
+  referral_code: z.string().trim().min(3).max(64),
+  campaign: z.string().trim().max(64).optional(),
+});
+export type ReferralAttributionRequest = z.infer<typeof ReferralAttributionRequestSchema>;
+
+export const ReferralSummaryResponseSchema = z.object({
+  my_referral_code: z.string().min(1),
+  attributed_by: z.string().nullable(),
+  referrals_count: z.number().int().nonnegative(),
+  reward_credits: z.number().int().nonnegative(),
+});
+export type ReferralSummaryResponse = z.infer<typeof ReferralSummaryResponseSchema>;
+
+export const BillingWebhookEventTypeSchema = z.enum([
+  'checkout_completed',
+  'trial_started',
+  'trial_converted',
+  'trial_expired',
+  'renewal_failed',
+  'grace_expired',
+  'payment_recovered',
+  'hold_expired',
+  'paused',
+  'resumed',
+  'canceled',
+  'period_ended',
+  'refund',
+  'chargeback',
+  'family_sharing_revoked',
+]);
+export type BillingWebhookEventType = z.infer<typeof BillingWebhookEventTypeSchema>;
+
+export const BillingWebhookEventRequestSchema = z.object({
+  event_id: z.string().trim().min(3).max(128),
+  event_type: BillingWebhookEventTypeSchema,
+  tenant_id: z.string().uuid(),
+  plan_code: z.string().trim().max(64).optional(),
+  reason: z.string().trim().max(256).optional(),
+});
+export type BillingWebhookEventRequest = z.infer<typeof BillingWebhookEventRequestSchema>;
+
+export const BillingWebhookEventResponseSchema = z.object({
+  processed: z.boolean(),
+  deduplicated: z.boolean(),
+  entitlement: WorkspaceEntitlementResponseSchema,
+});
+export type BillingWebhookEventResponse = z.infer<typeof BillingWebhookEventResponseSchema>;
+
+export const AdSsvCallbackRequestSchema = z.object({
+  transaction_id: z.string().trim().min(4).max(128),
+  user_id: z.string().uuid(),
+  reward_type: z.string().trim().min(1).max(64).default('bonus_quota_credit'),
+  reward_amount: z.coerce.number().int().min(1).max(1000).default(10),
+  timestamp: z.coerce.number().int().positive(),
+  signature: z.string().min(16).max(256),
+});
+export type AdSsvCallbackRequest = z.infer<typeof AdSsvCallbackRequestSchema>;
+
+export const AdSsvCallbackResponseSchema = z.object({
+  verified: z.boolean(),
+  credited: z.boolean(),
+  deduplicated: z.boolean(),
+  transaction_id: z.string().min(1),
+});
+export type AdSsvCallbackResponse = z.infer<typeof AdSsvCallbackResponseSchema>;
+
+export const AdSlotConfigResponseSchema = z.object({
+  ads_enabled: z.boolean(),
+  ad_free: z.boolean(),
+  personalized: z.boolean(),
+  child_directed: z.boolean(),
+  unit_id: z.string().min(1),
+  width: z.number().int().positive(),
+  height: z.number().int().positive(),
+  reason: z.string().min(1),
+});
+export type AdSlotConfigResponse = z.infer<typeof AdSlotConfigResponseSchema>;
+
+export const DevBillingScenarioSchema = z.enum([
+  'activate_pro',
+  'reset_free',
+  'start_trial_expiring',
+  'renewal_failed_grace',
+  'grace_to_hold',
+  'hold_expired_downgrade',
+  'payment_recovered',
+  'refund_revoke',
+  'chargeback_revoke',
+  'family_sharing_revoke',
+  'run_trial_reminders',
+  'set_meter_usage',
+]);
+export type DevBillingScenario = z.infer<typeof DevBillingScenarioSchema>;
+
+export const DevBillingSimRequestSchema = z.object({
+  tenant_id: z.string().uuid(),
+  scenario: DevBillingScenarioSchema,
+  meter_key: UsageMeterKeySchema.optional(),
+  used_value: z.number().int().nonnegative().optional(),
+});
+export type DevBillingSimRequest = z.infer<typeof DevBillingSimRequestSchema>;

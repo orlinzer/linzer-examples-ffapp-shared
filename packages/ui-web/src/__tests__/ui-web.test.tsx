@@ -1,15 +1,21 @@
 // @vitest-environment jsdom
 import * as React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
   AuthAccountPanel,
+  BillingMonetizationPanel,
   CookieConsentBanner,
   SystemStatusDashboard,
   WorkspaceHubPanel,
 } from '../index';
 
 describe('@ffapp/ui-web', () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
   it('renders AuthAccountPanel sign-in, register, guest, and OIDC controls cleanly', () => {
     render(<AuthAccountPanel apiBaseUrl="http://127.0.0.1:4000" mode="cookie" locale="en" />);
     expect(screen.getByText('Continue as Guest')).toBeTruthy();
@@ -39,6 +45,29 @@ describe('@ffapp/ui-web', () => {
     expect(acceptBtn).toBeTruthy();
     fireEvent.click(rejectBtn);
     expect(screen.getByText(/Analytics: Off/i)).toBeTruthy();
+  });
+
+  it('renders BillingMonetizationPanel signed-out pricing info cleanly (FR-BILL-004/010)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ currency: 'USD', country_code: 'US', vat_rate_pct: 0, plans: [] }),
+      }),
+    );
+    render(
+      <BillingMonetizationPanel
+        apiBaseUrl="http://127.0.0.1:4000"
+        mode="cookie"
+        locale="en"
+        user={null}
+        accessToken={null}
+      />,
+    );
+    expect(screen.getByText('Plans, Quotas & Monetization')).toBeTruthy();
+    expect(screen.getByText(/manage workspace subscriptions/i)).toBeTruthy();
+    await Promise.resolve();
   });
 
   it('renders SystemStatusDashboard in LTR and RTL locales with accessible controls', () => {

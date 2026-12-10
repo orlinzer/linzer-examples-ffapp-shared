@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   createAuthSessionStore,
   createConsentStore,
+  createEntitlementStore,
   createFfappI18n,
   createWorkspaceCacheStore,
   enMessages,
@@ -9,8 +10,10 @@ import {
   formatDistance,
   getDirection,
   getPermissionRationale,
+  getRecoveryBannerState,
   hasAnalyticsConsent,
   heMessages,
+  shouldRenderAds,
   validateSafeRedirect,
 } from '../index';
 
@@ -49,6 +52,7 @@ describe('@ffapp/core', () => {
     expect(Object.keys(enMessages.regional)).toEqual(Object.keys(heMessages.regional));
     expect(Object.keys(enMessages.compliance)).toEqual(Object.keys(heMessages.compliance));
     expect(Object.keys(enMessages.notifications)).toEqual(Object.keys(heMessages.notifications));
+    expect(Object.keys(enMessages.billing)).toEqual(Object.keys(heMessages.billing));
     expect(getDirection('en')).toBe('ltr');
     expect(getDirection('he')).toBe('rtl');
 
@@ -180,5 +184,47 @@ describe('@ffapp/core', () => {
     expect(en.denialRecovery).toContain('Settings');
     expect(he.permission).toBe('camera');
     expect(he.title.length).toBeGreaterThan(3);
+  });
+
+  it('evaluates unified entitlement store, recovery banners, and ad-policy consent gating (ARC-007, FR-BILL-011/012)', () => {
+    const store = createEntitlementStore({
+      tenant_id: '00000000-0000-7000-8000-000000000202',
+      plan_code: 'free',
+      plan_name: 'Free',
+      provider: 'local_sim',
+      status: 'free',
+      ad_free: false,
+      current_period_end: null,
+      grace_until: null,
+      trial_reminder_sent_at: null,
+      recovery_banner: 'none',
+      quotas: { max_seats: 3, max_items: 50, max_storage_bytes: 52428800, max_ai_tokens_monthly: 5000 },
+      meters: [],
+    });
+
+    expect(shouldRenderAds(store.getState().entitlement, { advertising: false }, false)).toEqual({
+      shouldRender: true,
+      personalized: false,
+      childDirected: false,
+      reason: 'non_personalized_fallback',
+    });
+    expect(shouldRenderAds(store.getState().entitlement, { advertising: true }, true)).toEqual({
+      shouldRender: true,
+      personalized: false,
+      childDirected: true,
+      reason: 'underage_child_directed',
+    });
+
+    store.getState().setEntitlement({
+      ...store.getState().entitlement!,
+      plan_code: 'pro_monthly',
+      plan_name: 'Pro Monthly',
+      status: 'active',
+      ad_free: true,
+    });
+    expect(shouldRenderAds(store.getState().entitlement, { advertising: true }, false).shouldRender).toBe(false);
+    expect(getRecoveryBannerState('grace_period')).toBe('grace_period');
+    expect(getRecoveryBannerState('on_hold')).toBe('on_hold');
+    expect(getRecoveryBannerState('revoked')).toBe('revoked');
   });
 });

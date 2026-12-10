@@ -108,13 +108,30 @@ export interface TranslationCatalog {
     enablePush: string;
     savePreferences: string;
   };
+  billing: {
+    heading: string;
+    currentPlan: string;
+    upgradeToPro: string;
+    restorePurchases: string;
+    manageSubscription: string;
+    promoPlaceholder: string;
+    applyPromo: string;
+    quotasHeading: string;
+    warning80: string;
+    exceeded100: string;
+    graceBanner: string;
+    holdBanner: string;
+    revokedBanner: string;
+    adSlotLabel: string;
+    adFreeActive: string;
+  };
 }
 
 export const enMessages: TranslationCatalog = {
   common: {
     brand: 'Linzer Hub',
     tagline: 'Multi-Tenant Collaborative Workspace & Ops Hub',
-    stageBadge: 'Stage 4 — Security Hardening, Notifications, Compliance & PWA (v0.4.0)',
+    stageBadge: 'Stage 5 — Monetization, Quotas & Ad-Policy Reference (v0.5.0)',
     themeLight: 'Light',
     themeDark: 'Dark',
     localeToggle: 'עברית (RTL)',
@@ -215,13 +232,30 @@ export const enMessages: TranslationCatalog = {
     enablePush: 'Enable Web Push Alerts',
     savePreferences: 'Save Channel & DND Rules',
   },
+  billing: {
+    heading: 'Plans, Quotas & Monetization',
+    currentPlan: 'Current Plan',
+    upgradeToPro: 'Complete Checkout',
+    restorePurchases: 'Restore Purchases',
+    manageSubscription: 'Manage Subscription',
+    promoPlaceholder: 'Promo code (e.g. LAUNCH20)',
+    applyPromo: 'Preview Pricing',
+    quotasHeading: 'Workspace Usage Quotas',
+    warning80: 'Approaching limit (>= 80%). Upgrade soon to avoid write interruptions.',
+    exceeded100: 'Quota exceeded (100%). Upgrade plan to unlock more capacity.',
+    graceBanner: 'Renewal payment failed — grace period active. Update your payment method.',
+    holdBanner: 'Account on hold due to unpaid renewal. Recover payment to restore Pro access.',
+    revokedBanner: 'Paid access revoked (refund/dispute/Family Sharing). Workspace downgraded to Free.',
+    adSlotLabel: 'Sponsored Test Slot (320x100 Reserved)',
+    adFreeActive: 'Ad-free experience unlocked via active paid entitlement.',
+  },
 };
 
 export const heMessages: TranslationCatalog = {
   common: {
     brand: 'לינזר האב',
     tagline: 'מרחב עבודה שיתופי מרובה-דיירים ותפעול',
-    stageBadge: 'שלב 4 — הקשחת אבטחה, התראות, תאימות ו-PWA (v0.4.0)',
+    stageBadge: 'שלב 5 — מונטיזציה, מכסות ותאימות מודעות (v0.5.0)',
     themeLight: 'בהיר',
     themeDark: 'כהה',
     localeToggle: 'English (LTR)',
@@ -321,6 +355,23 @@ export const heMessages: TranslationCatalog = {
     empty: 'אין התראות חדשות.',
     enablePush: 'הפעל התראות דחיפה',
     savePreferences: 'שמור העדפות וערוצים',
+  },
+  billing: {
+    heading: 'תוכניות, מכסות ומונטיזציה',
+    currentPlan: 'תוכנית נוכחית',
+    upgradeToPro: 'בצע שדרוג ותשלום',
+    restorePurchases: 'שחזר רכישות',
+    manageSubscription: 'נהל מנוי',
+    promoPlaceholder: 'קוד קופון (למשל LAUNCH20)',
+    applyPromo: 'תצוגה מקדימה ומע"מ',
+    quotasHeading: 'מכסות שימוש בסביבת העבודה',
+    warning80: 'התקרבות למגבלה (>= 80%). מומלץ לשדרג כדי למנוע חסימות.',
+    exceeded100: 'המכסה נוצלה במלואה (100%). שדרג תוכנית להמשך כתיבה.',
+    graceBanner: 'חידוש התשלום נכשל — תקופת חסד פעילה. עדכן אמצעי תשלום.',
+    holdBanner: 'החשבון בהשהיה עקב אי-תשלום. הסדר תשלום להשבת גישת Pro.',
+    revokedBanner: 'הגישה בתשלום בוטלה (החזר/הכחשה/שיתוף משפחתי). המנוי הוחזר ל-Free.',
+    adSlotLabel: 'מודעת בדיקה (320x100 שמורה)',
+    adFreeActive: 'חוויית שימוש ללא פרסומות פעילה למנויי Pro.',
   },
 };
 

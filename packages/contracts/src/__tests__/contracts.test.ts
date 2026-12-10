@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   AcceptLegalRequestSchema,
+  AdSlotConfigResponseSchema,
+  AdSsvCallbackRequestSchema,
   AuthTokenResponseSchema,
+  BillingCatalogResponseSchema,
+  CheckoutRequestSchema,
   ConsentStateSchema,
   CreateApiKeyRequestSchema,
   CreateImportRequestSchema,
@@ -10,6 +14,7 @@ import {
   CreateSupportTicketRequestSchema,
   CreateWebhookRequestSchema,
   CreateWorkspaceRequestSchema,
+  DevBillingSimRequestSchema,
   DlqJobDtoSchema,
   GdprExportJobSchema,
   ItemDtoSchema,
@@ -22,6 +27,7 @@ import {
   RegisterRequestSchema,
   SystemMetaResponseSchema,
   UpdateConsentRequestSchema,
+  WorkspaceEntitlementResponseSchema,
   WsEventEnvelopeSchema,
   createProblemDetails,
 } from '../index';
@@ -243,5 +249,97 @@ describe('@ffapp/contracts', () => {
       replayed_at: null,
     });
     expect(dlq.attempts).toBe(3);
+  });
+
+  it('validates Stage 5 billing catalog, checkout, entitlement, quota, simulator, and ad SSV contracts', () => {
+    const catalog = BillingCatalogResponseSchema.parse({
+      currency: 'EUR',
+      country_code: 'DE',
+      vat_rate_pct: 19,
+      plans: [
+        {
+          id: '00000000-0000-7000-8000-000000000102',
+          code: 'pro_monthly',
+          name: 'Pro Monthly',
+          price_cents: 1380,
+          currency: 'EUR',
+          localized_price: '€13.80',
+          interval: 'month',
+          trial_days: 14,
+          intro_offer_eligible: true,
+          quotas: { max_seats: 25, max_items: 5000, max_storage_bytes: 5368709120, max_ai_tokens_monthly: 250000 },
+          cancellation_terms: 'Cancel any time before renewal.',
+          refund_policy_url: '/terms#refunds',
+        },
+      ],
+    });
+    expect(catalog.vat_rate_pct).toBe(19);
+
+    const checkout = CheckoutRequestSchema.parse({
+      plan_code: 'pro_monthly',
+      provider: 'local_sim',
+      promo_code: 'LAUNCH20',
+      currency: 'USD',
+      country_code: 'US',
+    });
+    expect(checkout.promo_code).toBe('LAUNCH20');
+
+    const entitlement = WorkspaceEntitlementResponseSchema.parse({
+      tenant_id: '00000000-0000-7000-8000-000000000202',
+      plan_code: 'free',
+      plan_name: 'Free',
+      provider: 'local_sim',
+      status: 'grace_period',
+      ad_free: false,
+      current_period_end: null,
+      grace_until: new Date().toISOString(),
+      trial_reminder_sent_at: null,
+      recovery_banner: 'grace_period',
+      quotas: { max_seats: 3, max_items: 50, max_storage_bytes: 52428800, max_ai_tokens_monthly: 5000 },
+      meters: [
+        {
+          meter_key: 'items',
+          used_value: 40,
+          limit_value: 50,
+          percent_used: 80,
+          warning_80: true,
+          exceeded_100: false,
+          warn_80_sent_at: new Date().toISOString(),
+        },
+      ],
+    });
+    expect(entitlement.meters[0]?.warning_80).toBe(true);
+
+    const adConfig = AdSlotConfigResponseSchema.parse({
+      ads_enabled: true,
+      ad_free: false,
+      personalized: false,
+      child_directed: false,
+      unit_id: 'linzer-test-ad-unit-banner',
+      width: 320,
+      height: 100,
+      reason: 'non_personalized_fallback',
+    });
+    expect(adConfig.width).toBe(320);
+
+    expect(
+      AdSsvCallbackRequestSchema.parse({
+        transaction_id: 'tx-ssv-001',
+        user_id: '00000000-0000-7000-8000-000000000001',
+        reward_type: 'bonus_quota_credit',
+        reward_amount: 10,
+        timestamp: 1765300000,
+        signature: '0123456789abcdef0123456789abcdef',
+      }).transaction_id,
+    ).toBe('tx-ssv-001');
+
+    expect(
+      DevBillingSimRequestSchema.parse({
+        tenant_id: '00000000-0000-7000-8000-000000000202',
+        scenario: 'set_meter_usage',
+        meter_key: 'items',
+        used_value: 40,
+      }).scenario,
+    ).toBe('set_meter_usage');
   });
 });
