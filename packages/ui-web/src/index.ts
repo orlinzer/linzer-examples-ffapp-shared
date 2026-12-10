@@ -2,3 +2,8 @@ export * from './components/Button';
 export * from './components/SystemStatusDashboard';
 export * from './components/AuthAccountPanel';
 export * from './components/WorkspaceHubPanel';
+export * from './components/CookieConsentBanner';
+export * from './components/LegalReacceptanceGate';
+export * from './components/NotificationCenterPanel';
+export * from './components/ComplianceSupportPanel';
+export * from './components/AdminModerationDlqPanel';

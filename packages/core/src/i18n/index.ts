@@ -88,13 +88,33 @@ export interface TranslationCatalog {
     heading: string;
     savePrefs: string;
   };
+  compliance: {
+    cookieTitle: string;
+    rejectNonEssential: string;
+    acceptAll: string;
+    legalGateTitle: string;
+    acceptUpdatedPolicies: string;
+    privacyLink: string;
+    termsLink: string;
+    imprintLink: string;
+    licensesLink: string;
+    helpLink: string;
+    statusLink: string;
+  };
+  notifications: {
+    heading: string;
+    markAllRead: string;
+    empty: string;
+    enablePush: string;
+    savePreferences: string;
+  };
 }
 
 export const enMessages: TranslationCatalog = {
   common: {
     brand: 'Linzer Hub',
     tagline: 'Multi-Tenant Collaborative Workspace & Ops Hub',
-    stageBadge: 'Stage 3 — Core Workspace, Multi-Tenancy & Real-Time (v0.3.0)',
+    stageBadge: 'Stage 4 — Security Hardening, Notifications, Compliance & PWA (v0.4.0)',
     themeLight: 'Light',
     themeDark: 'Dark',
     localeToggle: 'עברית (RTL)',
@@ -175,13 +195,33 @@ export const enMessages: TranslationCatalog = {
     heading: 'Regional & Timezone Preferences',
     savePrefs: 'Save Preferences',
   },
+  compliance: {
+    cookieTitle: 'Your Privacy & Cookie Choices',
+    rejectNonEssential: 'Reject Non-Essential',
+    acceptAll: 'Accept All',
+    legalGateTitle: 'Updated Legal Terms Require Acceptance',
+    acceptUpdatedPolicies: 'Accept Updated Policies',
+    privacyLink: 'Privacy Policy',
+    termsLink: 'Terms of Service',
+    imprintLink: 'Legal Imprint',
+    licensesLink: 'OSS Licenses & SBOM',
+    helpLink: 'Help & FAQ',
+    statusLink: 'System Status',
+  },
+  notifications: {
+    heading: 'Notification Center & Quiet Hours',
+    markAllRead: 'Mark All Read',
+    empty: 'No notifications yet.',
+    enablePush: 'Enable Web Push Alerts',
+    savePreferences: 'Save Channel & DND Rules',
+  },
 };
 
 export const heMessages: TranslationCatalog = {
   common: {
     brand: 'לינזר האב',
     tagline: 'מרחב עבודה שיתופי מרובה-דיירים ותפעול',
-    stageBadge: 'שלב 3 — מרחבי עבודה, מדיה וסנכרון חי (v0.3.0)',
+    stageBadge: 'שלב 4 — הקשחת אבטחה, התראות, תאימות ו-PWA (v0.4.0)',
     themeLight: 'בהיר',
     themeDark: 'כהה',
     localeToggle: 'English (LTR)',
@@ -261,6 +301,26 @@ export const heMessages: TranslationCatalog = {
   regional: {
     heading: 'העדפות אזוריות וזמן',
     savePrefs: 'שמור העדפות',
+  },
+  compliance: {
+    cookieTitle: 'בחירות פרטיות ועוגיות',
+    rejectNonEssential: 'דחה לא-חיוניים',
+    acceptAll: 'אשר הכל',
+    legalGateTitle: 'עדכון מדיניות משפטי דורש אישור',
+    acceptUpdatedPolicies: 'אשר מדיניות מעודכנת',
+    privacyLink: 'מדיניות פרטיות',
+    termsLink: 'תנאי שימוש',
+    imprintLink: 'הודעה משפטית',
+    licensesLink: 'רישיונות קוד פתוח',
+    helpLink: 'מרכז עזרה ושאלות נפוצות',
+    statusLink: 'סטטוס מערכת',
+  },
+  notifications: {
+    heading: 'מרכז התראות ושעות שקט',
+    markAllRead: 'סמן הכל כנקרא',
+    empty: 'אין התראות חדשות.',
+    enablePush: 'הפעל התראות דחיפה',
+    savePreferences: 'שמור העדפות וערוצים',
   },
 };
 

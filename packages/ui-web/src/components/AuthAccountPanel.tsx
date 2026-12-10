@@ -49,6 +49,8 @@ export function AuthAccountPanel({
   const [email, setEmail] = React.useState('pro@linzerhub.local');
   const [password, setPassword] = React.useState('Password123!');
   const [displayName, setDisplayName] = React.useState('');
+  const [birthYear, setBirthYear] = React.useState('1995');
+  const [regionCode, setRegionCode] = React.useState('US');
   const [totpCode, setTotpCode] = React.useState('');
   const [resetToken, setResetToken] = React.useState('');
   const [newPassword, setNewPassword] = React.useState('');
@@ -165,6 +167,9 @@ export function AuthAccountPanel({
           password,
           display_name: displayName || email.split('@')[0] || 'New User',
           device_name: mode === 'bearer' ? 'Desktop App' : 'Web Browser',
+          birth_year: Number.parseInt(birthYear, 10) || undefined,
+          region: regionCode,
+          attestation_token: 'dev-turnstile-token',
         }),
       });
       await applyAuthenticated(
@@ -464,6 +469,31 @@ export function AuthAccountPanel({
                     required
                   />
                 </label>
+                <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                  <label style={{ display: 'grid', gap: '4px', fontSize: '13px', flex: '1 1 120px' }}>
+                    Birth Year (COPPA/GDPR-K)
+                    <input
+                      style={inputStyle}
+                      type="number"
+                      min={1900}
+                      max={2026}
+                      value={birthYear}
+                      onChange={(e) => setBirthYear(e.target.value)}
+                      required
+                    />
+                  </label>
+                  <label style={{ display: 'grid', gap: '4px', fontSize: '13px', flex: '1 1 120px' }}>
+                    Jurisdiction
+                    <select style={inputStyle} value={regionCode} onChange={(e) => setRegionCode(e.target.value)}>
+                      <option value="US">US (COPPA 13+)</option>
+                      <option value="EU">EU (GDPR-K 16+)</option>
+                    </select>
+                  </label>
+                </div>
+                <p style={{ margin: 0, fontSize: '12px', color: 'var(--ffapp-text-muted, #475569)' }}>
+                  By creating an account, you acknowledge our <a href="/terms">Terms of Service</a>,{' '}
+                  <a href="/privacy">Privacy Policy</a>, and <a href="/imprint">Legal Imprint</a>.
+                </p>
                 <Button variant="primary" type="submit" disabled={busy}>
                   {t('auth.register')}
                 </Button>

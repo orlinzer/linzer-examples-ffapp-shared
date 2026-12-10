@@ -193,6 +193,9 @@ export const RegisterRequestSchema = z.object({
   display_name: z.string().trim().min(1).max(100),
   redirect_to: z.string().max(512).optional(),
   device_name: z.string().trim().min(1).max(120).optional(),
+  birth_year: z.number().int().min(1900).max(2026).optional(),
+  region: z.string().trim().min(2).max(16).optional(),
+  attestation_token: z.string().trim().min(1).max(512).optional(),
 });
 export type RegisterRequest = z.infer<typeof RegisterRequestSchema>;
 
@@ -802,3 +805,266 @@ export const WsTicketResponseSchema = z.object({
   expires_in: z.number().int().positive(),
 });
 export type WsTicketResponse = z.infer<typeof WsTicketResponseSchema>;
+
+/** Stage 4 Security Hardening, Notifications, Compliance, Support & Operations DTOs. */
+export const UpdateConsentRequestSchema = z.object({
+  anon_subject_id: z.string().trim().min(4).max(128).optional(),
+  analytics: z.boolean(),
+  replay: z.boolean(),
+  advertising: z.boolean(),
+  att_status: z.string().trim().max(32).optional(),
+});
+export type UpdateConsentRequest = z.infer<typeof UpdateConsentRequestSchema>;
+
+export const UserConsentRecordSchema = ConsentStateSchema.extend({
+  id: z.string().uuid().optional(),
+  anon_subject_id: z.string().nullable().optional(),
+  att_status: z.string().nullable().optional(),
+});
+export type UserConsentRecord = z.infer<typeof UserConsentRecordSchema>;
+
+export const LegalDocumentDtoSchema = z.object({
+  id: z.string().uuid(),
+  doc_type: z.enum(['terms', 'privacy']),
+  version: z.string().min(1),
+  title: z.string().min(1),
+  content_md: z.string().min(1),
+  effective_at: z.string().datetime(),
+  requires_reacceptance: z.boolean(),
+  accepted_at: z.string().datetime().nullable().optional(),
+});
+export type LegalDocumentDto = z.infer<typeof LegalDocumentDtoSchema>;
+
+export const LegalStatusResponseSchema = z.object({
+  documents: z.array(LegalDocumentDtoSchema),
+  pending_reacceptance: z.array(z.enum(['terms', 'privacy'])),
+});
+export type LegalStatusResponse = z.infer<typeof LegalStatusResponseSchema>;
+
+export const AcceptLegalRequestSchema = z.object({
+  doc_types: z.array(z.enum(['terms', 'privacy'])).min(1),
+});
+export type AcceptLegalRequest = z.infer<typeof AcceptLegalRequestSchema>;
+
+export const OssLicenseEntrySchema = z.object({
+  name: z.string().min(1),
+  version: z.string().min(1),
+  license: z.string().min(1),
+  repository: z.string().optional(),
+  scope: z.string().min(1),
+});
+export type OssLicenseEntry = z.infer<typeof OssLicenseEntrySchema>;
+
+export const NotificationCategorySchema = z.enum(['security', 'workspace', 'transactional', 'marketing', 'system']);
+export type NotificationCategory = z.infer<typeof NotificationCategorySchema>;
+
+export const NotificationItemDtoSchema = z.object({
+  id: z.string().uuid(),
+  category: NotificationCategorySchema,
+  title: z.string().min(1),
+  body: z.string().min(1),
+  deep_link: z.string().min(1),
+  read_at: z.string().datetime().nullable(),
+  created_at: z.string().datetime(),
+});
+export type NotificationItemDto = z.infer<typeof NotificationItemDtoSchema>;
+
+export const NotificationListResponseSchema = z.object({
+  items: z.array(NotificationItemDtoSchema),
+  unread_count: z.number().int().nonnegative(),
+});
+export type NotificationListResponse = z.infer<typeof NotificationListResponseSchema>;
+
+export const NotificationCenterPreferencesSchema = z.object({
+  channel_rules: z.object({
+    push: z.boolean().default(true),
+    email: z.boolean().default(true),
+    in_app: z.boolean().default(true),
+    sms_fallback: z.boolean().default(false),
+  }),
+  quiet_start: z.string().regex(/^\d{2}:\d{2}$/).nullable(),
+  quiet_end: z.string().regex(/^\d{2}:\d{2}$/).nullable(),
+  timezone: z.string().min(1).default('UTC'),
+  marketing_unsubscribed: z.boolean().default(false),
+  one_click_unsubscribe_url: z.string().optional(),
+});
+export type NotificationCenterPreferences = z.infer<typeof NotificationCenterPreferencesSchema>;
+
+export const UpdateNotificationPreferencesRequestSchema = z.object({
+  channel_rules: z
+    .object({
+      push: z.boolean(),
+      email: z.boolean(),
+      in_app: z.boolean(),
+      sms_fallback: z.boolean(),
+    })
+    .optional(),
+  quiet_start: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
+  quiet_end: z.string().regex(/^\d{2}:\d{2}$/).nullable().optional(),
+  timezone: z.string().min(1).max(64).optional(),
+  marketing_unsubscribed: z.boolean().optional(),
+});
+export type UpdateNotificationPreferencesRequest = z.infer<typeof UpdateNotificationPreferencesRequestSchema>;
+
+export const PushTokenRegisterRequestSchema = z.object({
+  platform: z.enum(['web_vapid', 'ios_apns', 'android_fcm', 'desktop']),
+  token: z.string().min(8).max(512),
+});
+export type PushTokenRegisterRequest = z.infer<typeof PushTokenRegisterRequestSchema>;
+
+export const PushTokenRecordSchema = z.object({
+  id: z.string().uuid(),
+  platform: z.enum(['web_vapid', 'ios_apns', 'android_fcm', 'desktop']),
+  token_preview: z.string().min(4),
+  last_seen_at: z.string().datetime(),
+  revoked_at: z.string().datetime().nullable(),
+});
+export type PushTokenRecord = z.infer<typeof PushTokenRecordSchema>;
+
+export const ApiKeyScopeSchema = z.enum([
+  'workspace:read',
+  'workspace:write',
+  'webhooks:manage',
+  'notifications:read',
+]);
+export type ApiKeyScope = z.infer<typeof ApiKeyScopeSchema>;
+
+export const ApiKeySummarySchema = z.object({
+  id: z.string().uuid(),
+  tenant_id: z.string().uuid(),
+  name: z.string().min(1),
+  prefix: z.string().min(6),
+  scopes: z.array(ApiKeyScopeSchema),
+  last_used_at: z.string().datetime().nullable(),
+  expires_at: z.string().datetime().nullable(),
+  revoked_at: z.string().datetime().nullable(),
+  created_at: z.string().datetime(),
+});
+export type ApiKeySummary = z.infer<typeof ApiKeySummarySchema>;
+
+export const CreateApiKeyRequestSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  scopes: z.array(ApiKeyScopeSchema).min(1),
+  expires_in_days: z.number().int().min(1).max(365).optional(),
+});
+export type CreateApiKeyRequest = z.infer<typeof CreateApiKeyRequestSchema>;
+
+export const CreateApiKeyResponseSchema = z.object({
+  api_key: ApiKeySummarySchema,
+  plaintext_key: z.string().min(20),
+});
+export type CreateApiKeyResponse = z.infer<typeof CreateApiKeyResponseSchema>;
+
+export const OutboundWebhookSummarySchema = z.object({
+  id: z.string().uuid(),
+  tenant_id: z.string().uuid(),
+  url: z.string().url(),
+  events: z.array(z.string().min(1)),
+  is_active: z.boolean(),
+  created_at: z.string().datetime(),
+});
+export type OutboundWebhookSummary = z.infer<typeof OutboundWebhookSummarySchema>;
+
+export const CreateWebhookRequestSchema = z.object({
+  url: z.string().url().max(512),
+  events: z.array(z.string().min(1).max(64)).min(1),
+});
+export type CreateWebhookRequest = z.infer<typeof CreateWebhookRequestSchema>;
+
+export const UpdateWebhookRequestSchema = z.object({
+  url: z.string().url().max(512).optional(),
+  events: z.array(z.string().min(1).max(64)).min(1).optional(),
+  is_active: z.boolean().optional(),
+});
+export type UpdateWebhookRequest = z.infer<typeof UpdateWebhookRequestSchema>;
+
+export const CreateReportRequestSchema = z.object({
+  tenant_id: z.string().uuid().optional(),
+  target_type: z.enum(['item', 'comment', 'user']),
+  target_id: z.string().min(1).max(128),
+  reason: z.string().trim().min(3).max(500),
+});
+export type CreateReportRequest = z.infer<typeof CreateReportRequestSchema>;
+
+export const UgcReportDtoSchema = z.object({
+  id: z.string().uuid(),
+  tenant_id: z.string().uuid().nullable(),
+  reporter_id: z.string().uuid(),
+  target_type: z.enum(['item', 'comment', 'user']),
+  target_id: z.string().min(1),
+  reason: z.string().min(1),
+  status: z.enum(['open', 'resolved', 'dismissed']),
+  moderator_id: z.string().uuid().nullable(),
+  resolution_note: z.string().nullable(),
+  created_at: z.string().datetime(),
+});
+export type UgcReportDto = z.infer<typeof UgcReportDtoSchema>;
+
+export const ResolveReportRequestSchema = z.object({
+  status: z.enum(['resolved', 'dismissed']),
+  resolution_note: z.string().trim().min(2).max(500),
+});
+export type ResolveReportRequest = z.infer<typeof ResolveReportRequestSchema>;
+
+export const CreateSupportTicketRequestSchema = z.object({
+  subject: z.string().trim().min(3).max(160),
+  body: z.string().trim().min(10).max(5000),
+  app_version: z.string().trim().max(32).optional(),
+  os_info: z.string().trim().max(120).optional(),
+});
+export type CreateSupportTicketRequest = z.infer<typeof CreateSupportTicketRequestSchema>;
+
+export const SupportTicketDtoSchema = z.object({
+  id: z.string().uuid(),
+  subject: z.string().min(1),
+  body: z.string().min(1),
+  app_version: z.string().min(1),
+  os_info: z.string().min(1),
+  trace_id: z.string().min(1),
+  status: z.enum(['open', 'in_progress', 'resolved']),
+  created_at: z.string().datetime(),
+});
+export type SupportTicketDto = z.infer<typeof SupportTicketDtoSchema>;
+
+export const FaqArticleDtoSchema = z.object({
+  id: z.string().uuid(),
+  slug: z.string().min(1),
+  locale: z.string().min(2),
+  category: z.string().min(1),
+  title: z.string().min(1),
+  body_md: z.string().min(1),
+});
+export type FaqArticleDto = z.infer<typeof FaqArticleDtoSchema>;
+
+export const StatusIncidentDtoSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().min(1),
+  severity: z.enum(['minor', 'major', 'critical']),
+  status: z.enum(['investigating', 'identified', 'monitoring', 'resolved']),
+  message: z.string().min(1),
+  created_at: z.string().datetime(),
+  updated_at: z.string().datetime(),
+});
+export type StatusIncidentDto = z.infer<typeof StatusIncidentDtoSchema>;
+
+export const PublicStatusResponseSchema = z.object({
+  overall: DependencyStatusSchema,
+  maintenance_mode: z.boolean(),
+  version: z.string().min(1),
+  timestamp: z.string().datetime(),
+  incidents: z.array(StatusIncidentDtoSchema),
+});
+export type PublicStatusResponse = z.infer<typeof PublicStatusResponseSchema>;
+
+export const DlqJobDtoSchema = z.object({
+  id: z.string().uuid(),
+  queue_name: z.string().min(1),
+  job_type: z.string().min(1),
+  payload: z.record(z.string(), z.unknown()),
+  error_message: z.string().min(1),
+  attempts: z.number().int().nonnegative(),
+  status: z.enum(['failed', 'replayed', 'resolved']),
+  created_at: z.string().datetime(),
+  replayed_at: z.string().datetime().nullable(),
+});
+export type DlqJobDto = z.infer<typeof DlqJobDtoSchema>;

@@ -8,6 +8,8 @@ import {
   formatCurrency,
   formatDistance,
   getDirection,
+  getPermissionRationale,
+  hasAnalyticsConsent,
   heMessages,
   validateSafeRedirect,
 } from '../index';
@@ -23,9 +25,12 @@ describe('@ffapp/core', () => {
 
     state.acceptAll();
     expect(store.getState().analytics).toBe(true);
+    expect(store.getState().decided).toBe(true);
+    expect(hasAnalyticsConsent(store.getState())).toBe(true);
     state.rejectNonEssential();
     expect(store.getState().analytics).toBe(false);
     expect(store.getState().essential).toBe(true);
+    expect(hasAnalyticsConsent(store.getState())).toBe(false);
   });
 
   it('maintains 100% key parity between en (LTR) and he (RTL) bundles', () => {
@@ -42,6 +47,8 @@ describe('@ffapp/core', () => {
     expect(Object.keys(enMessages.onboarding)).toEqual(Object.keys(heMessages.onboarding));
     expect(Object.keys(enMessages.changelog)).toEqual(Object.keys(heMessages.changelog));
     expect(Object.keys(enMessages.regional)).toEqual(Object.keys(heMessages.regional));
+    expect(Object.keys(enMessages.compliance)).toEqual(Object.keys(heMessages.compliance));
+    expect(Object.keys(enMessages.notifications)).toEqual(Object.keys(heMessages.notifications));
     expect(getDirection('en')).toBe('ltr');
     expect(getDirection('he')).toBe('rtl');
 
@@ -164,5 +171,14 @@ describe('@ffapp/core', () => {
     await cache.purgeAllUserData();
     expect(purgeAllUserData).toHaveBeenCalledTimes(1);
     expect(Object.keys(cache.getState().drafts)).toHaveLength(0);
+  });
+
+  it('provides localized just-in-time permission rationale and recovery copy (FR-COMP-007)', () => {
+    const en = getPermissionRationale('notifications', 'en');
+    const he = getPermissionRationale('camera', 'he');
+    expect(en.permission).toBe('notifications');
+    expect(en.denialRecovery).toContain('Settings');
+    expect(he.permission).toBe('camera');
+    expect(he.title.length).toBeGreaterThan(3);
   });
 });

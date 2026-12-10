@@ -1,18 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AcceptLegalRequestSchema,
   AuthTokenResponseSchema,
   ConsentStateSchema,
+  CreateApiKeyRequestSchema,
   CreateImportRequestSchema,
   CreateItemRequestSchema,
+  CreateReportRequestSchema,
+  CreateSupportTicketRequestSchema,
+  CreateWebhookRequestSchema,
   CreateWorkspaceRequestSchema,
+  DlqJobDtoSchema,
   GdprExportJobSchema,
   ItemDtoSchema,
   LoginRequestSchema,
   MediaPresignRequestSchema,
+  NotificationListResponseSchema,
   ProblemDetailsSchema,
+  PublicStatusResponseSchema,
   RbacCheckResponseSchema,
   RegisterRequestSchema,
   SystemMetaResponseSchema,
+  UpdateConsentRequestSchema,
   WsEventEnvelopeSchema,
   createProblemDetails,
 } from '../index';
@@ -170,5 +179,69 @@ describe('@ffapp/contracts', () => {
       payload: { asset_id: 'a1' },
     });
     expect(ev.type).toBe('media.ready');
+  });
+
+  it('validates Stage 4 consent, legal, notifications, webhooks, moderation, support, and DLQ contracts', () => {
+    const updConsent = UpdateConsentRequestSchema.parse({
+      anon_subject_id: 'anon-1234',
+      analytics: false,
+      replay: false,
+      advertising: false,
+    });
+    expect(updConsent.analytics).toBe(false);
+
+    expect(AcceptLegalRequestSchema.parse({ doc_types: ['terms', 'privacy'] }).doc_types).toHaveLength(2);
+    expect(CreateApiKeyRequestSchema.parse({ name: 'CI Key', scopes: ['workspace:read'] }).scopes).toEqual([
+      'workspace:read',
+    ]);
+    expect(CreateWebhookRequestSchema.parse({ url: 'https://hooks.example.org/events', events: ['item.created'] }).events)
+      .toHaveLength(1);
+    expect(
+      CreateReportRequestSchema.parse({ target_type: 'item', target_id: 'item-1', reason: 'Spam content' }).target_type,
+    ).toBe('item');
+    expect(
+      CreateSupportTicketRequestSchema.parse({
+        subject: 'Cannot export PDF',
+        body: 'Export failed with timeout in workspace showcase.',
+      }).subject,
+    ).toBe('Cannot export PDF');
+
+    const inbox = NotificationListResponseSchema.parse({
+      unread_count: 1,
+      items: [
+        {
+          id: '00000000-0000-7000-8000-000000000701',
+          category: 'security',
+          title: 'Welcome',
+          body: 'Notification inbox ready',
+          deep_link: '/',
+          read_at: null,
+          created_at: new Date().toISOString(),
+        },
+      ],
+    });
+    expect(inbox.unread_count).toBe(1);
+
+    const status = PublicStatusResponseSchema.parse({
+      overall: 'ok',
+      maintenance_mode: false,
+      version: '0.4.0',
+      timestamp: new Date().toISOString(),
+      incidents: [],
+    });
+    expect(status.overall).toBe('ok');
+
+    const dlq = DlqJobDtoSchema.parse({
+      id: '00000000-0000-7000-8000-000000000702',
+      queue_name: 'webhooks',
+      job_type: 'webhook.deliver',
+      payload: { webhook_id: 'wh1' },
+      error_message: 'HTTP 502 Bad Gateway',
+      attempts: 3,
+      status: 'failed',
+      created_at: new Date().toISOString(),
+      replayed_at: null,
+    });
+    expect(dlq.attempts).toBe(3);
   });
 });

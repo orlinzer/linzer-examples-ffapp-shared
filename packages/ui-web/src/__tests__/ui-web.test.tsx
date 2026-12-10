@@ -2,7 +2,12 @@
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { AuthAccountPanel, SystemStatusDashboard, WorkspaceHubPanel } from '../index';
+import {
+  AuthAccountPanel,
+  CookieConsentBanner,
+  SystemStatusDashboard,
+  WorkspaceHubPanel,
+} from '../index';
 
 describe('@ffapp/ui-web', () => {
   it('renders AuthAccountPanel sign-in, register, guest, and OIDC controls cleanly', () => {
@@ -24,6 +29,16 @@ describe('@ffapp/ui-web', () => {
       />,
     );
     expect(screen.getByText(/explore Stage 3 Workspaces/i)).toBeTruthy();
+  });
+
+  it('renders CookieConsentBanner with equal-weight Reject Non-Essential and Accept All controls (FR-COMP-001)', () => {
+    render(<CookieConsentBanner apiBaseUrl="http://127.0.0.1:4000" locale="en" />);
+    const rejectBtn = screen.getByText('Reject Non-Essential');
+    const acceptBtn = screen.getByText('Accept All');
+    expect(rejectBtn).toBeTruthy();
+    expect(acceptBtn).toBeTruthy();
+    fireEvent.click(rejectBtn);
+    expect(screen.getByText(/Analytics: Off/i)).toBeTruthy();
   });
 
   it('renders SystemStatusDashboard in LTR and RTL locales with accessible controls', () => {
