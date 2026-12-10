@@ -8,6 +8,7 @@ import {
   AuthAccountPanel,
   BillingMonetizationPanel,
   CookieConsentBanner,
+  RtcRoomsPanel,
   SystemStatusDashboard,
   WorkspaceHubPanel,
 } from '../index';
@@ -195,5 +196,22 @@ describe('@ffapp/ui-web', () => {
     );
     expect(screen.getByText(/EU AI Act Art. 50:/i)).toBeTruthy();
     expect(screen.getAllByText(/Zero Third-Party Training/i).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('renders RtcRoomsPanel pre-call lobby, audio-only fallback toggle, and device controls (FR-RTC-001)', () => {
+    render(
+      <RtcRoomsPanel
+        apiBaseUrl="http://127.0.0.1:4000"
+        mode="cookie"
+        locale="en"
+        user={null}
+        accessToken={null}
+      />,
+    );
+    expect(screen.getByText(/WebRTC Real-Time Rooms/i)).toBeTruthy();
+    expect(screen.getByText(/Echo Cancellation/i)).toBeTruthy();
+    expect(screen.getByLabelText(/Live mic level meter/i)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/Simulate Camera Denied Fallback/i));
+    expect(screen.getByText(/audio-only fallback/i)).toBeTruthy();
   });
 });

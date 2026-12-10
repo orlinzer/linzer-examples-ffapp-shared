@@ -39,6 +39,11 @@ import {
   RbacCheckResponseSchema,
   RegisterRequestSchema,
   RetentionRunResponseSchema,
+  RtcJoinTokenResponseSchema,
+  RtcQosSampleRequestSchema,
+  RtcRecordingConsentRequestSchema,
+  RtcRoomDtoSchema,
+  RtcSignalPayloadSchema,
   SystemMetaResponseSchema,
   TrackAnalyticsEventRequestSchema,
   UpdateConsentRequestSchema,
@@ -481,5 +486,54 @@ describe('@ffapp/contracts', () => {
         ai_tokens_quota: null,
       }).zero_retention,
     ).toBe(true);
+  });
+
+  it('validates Stage 7B WebRTC room, TURN join token, QoS, consent, and signal contracts', () => {
+    const room = RtcRoomDtoSchema.parse({
+      id: '00000000-0000-7000-8000-000000000951',
+      tenant_id: '00000000-0000-7000-8000-000000000201',
+      host_user_id: '00000000-0000-7000-8000-000000000003',
+      title: 'Architecture Review Call',
+      livekit_room_name: 'tenant-201-room-951',
+      recording_active: false,
+      transcription_active: false,
+      participant_count: 1,
+      started_at: new Date().toISOString(),
+      ended_at: null,
+    });
+    expect(room.title).toBe('Architecture Review Call');
+
+    const join = RtcJoinTokenResponseSchema.parse({
+      room,
+      livekit_url: 'ws://127.0.0.1:7880',
+      livekit_token: 'header.payload.sig',
+      ice_servers: [{ urls: ['stun:127.0.0.1:3478'], username: '1700000000:u1', credential: 'hmac' }],
+      turn_expires_at: new Date().toISOString(),
+      recording_banner_required: false,
+      recording_notice: null,
+      simulcast_layers: ['high', 'medium', 'low', 'audio_only'],
+      consents: [],
+    });
+    expect(join.simulcast_layers).toContain('audio_only');
+
+    expect(RtcRecordingConsentRequestSchema.parse({ consent_type: 'recording', granted: true }).granted).toBe(true);
+    expect(
+      RtcQosSampleRequestSchema.parse({
+        rtt_ms: 42,
+        jitter_ms: 4.5,
+        packet_loss_pct: 0.2,
+        bitrate_kbps: 1400,
+        active_layer: 'high',
+        ice_restart_count: 0,
+        audio_only: false,
+      }).active_layer,
+    ).toBe('high');
+    expect(
+      RtcSignalPayloadSchema.parse({
+        room_id: room.id,
+        signal_type: 'ice_restart',
+        data: { attempt: 1 },
+      }).signal_type,
+    ).toBe('ice_restart');
   });
 });

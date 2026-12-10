@@ -1,12 +1,15 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   EU_AI_ACT_ART50_NOTICE,
+  computeAdaptiveSimulcastLayer,
+  computeIceRestartBackoffMs,
   createAuthSessionStore,
   createConsentStore,
   createEntitlementStore,
   createFfappI18n,
   createWorkspaceCacheStore,
   enMessages,
+  evaluateRecordingBanner,
   evaluateRolloutFlag,
   formatCitationLabel,
   formatCurrency,
@@ -18,6 +21,7 @@ import {
   heMessages,
   isSemverAtLeast,
   parseSseChunk,
+  resolveAudioOnlyFallback,
   scrubPiiObject,
   scrubPiiString,
   shouldRenderAds,
@@ -266,5 +270,41 @@ describe('@ffapp/core', () => {
     expect(parsed.events[0]).toEqual({ event: 'provenance', data: '{"ai_generated":true}' });
     expect(parsed.rest).toBe('event: partial');
     expect(formatCitationLabel(1, 'Runbook v1', 0.87)).toBe('[1] Runbook v1 (87%)');
+  });
+
+  it('resolves audio-only fallback, adaptive simulcast layers, ICE backoff, and recording consent banners (FR-RTC-001/003/005, NFR-PERF-004)', () => {
+    const fallback = resolveAudioOnlyFallback(
+      {
+        audioInputId: 'default-mic',
+        videoInputId: 'default-cam',
+        audioOutputId: 'speaker',
+        echoCancellation: true,
+        noiseSuppression: true,
+        audioOnly: false,
+      },
+      { cameraGranted: false, micGranted: true },
+    );
+    expect(fallback.audioOnly).toBe(true);
+    expect(fallback.cameraFallbackActive).toBe(true);
+    expect(fallback.canJoin).toBe(true);
+
+    expect(
+      computeAdaptiveSimulcastLayer({ rttMs: 25, jitterMs: 3, packetLossPct: 0.1, availableBitrateKbps: 1800 })
+        .recommendedLayer,
+    ).toBe('high');
+    const severe = computeAdaptiveSimulcastLayer({
+      rttMs: 800,
+      jitterMs: 110,
+      packetLossPct: 22,
+      availableBitrateKbps: 80,
+    });
+    expect(severe.recommendedLayer).toBe('audio_only');
+    expect(severe.shouldRestartIce).toBe(true);
+    expect(computeIceRestartBackoffMs(2)).toBe(2000);
+
+    const lateBanner = evaluateRecordingBanner({ recording_active: true, transcription_active: false }, false);
+    expect(lateBanner.bannerRequired).toBe(true);
+    expect(lateBanner.lateJoinerWarning).toBe(true);
+    expect(lateBanner.message).toContain('Acknowledge consent');
   });
 });

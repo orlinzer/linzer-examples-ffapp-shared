@@ -143,13 +143,28 @@ export interface TranslationCatalog {
     approveTool: string;
     rejectTool: string;
   };
+  rtc: {
+    heading: string;
+    createRoom: string;
+    joinRoom: string;
+    leaveRoom: string;
+    muteAudio: string;
+    unmuteAudio: string;
+    screenShare: string;
+    blurBackground: string;
+    iceRestart: string;
+    recordingConsent: string;
+    startRecording: string;
+    stopRecording: string;
+    activeRecordingBanner: string;
+  };
 }
 
 export const enMessages: TranslationCatalog = {
   common: {
     brand: 'Linzer Hub',
     tagline: 'Multi-Tenant Collaborative Workspace & Ops Hub',
-    stageBadge: 'Stage 7A — AI Assistant & Tenant-Isolated RAG (v1.1.0-rc.1)',
+    stageBadge: 'Stage 7B — WebRTC Real-Time Rooms (v1.1.0)',
     themeLight: 'Light',
     themeDark: 'Dark',
     localeToggle: 'עברית (RTL)',
@@ -286,13 +301,28 @@ export const enMessages: TranslationCatalog = {
     approveTool: 'Approve Action',
     rejectTool: 'Reject',
   },
+  rtc: {
+    heading: 'WebRTC Real-Time Rooms',
+    createRoom: 'Create Room',
+    joinRoom: 'Join Call',
+    leaveRoom: 'Leave Call',
+    muteAudio: 'Mute Mic',
+    unmuteAudio: 'Unmute Mic',
+    screenShare: 'Share Screen',
+    blurBackground: 'Background Blur',
+    iceRestart: 'Restart ICE',
+    recordingConsent: 'I consent to call recording & AI transcription',
+    startRecording: 'Start Recording',
+    stopRecording: 'Stop Recording',
+    activeRecordingBanner: 'Recording Active: All participants are notified of active recording/transcription.',
+  },
 };
 
 export const heMessages: TranslationCatalog = {
   common: {
     brand: 'לינזר האב',
     tagline: 'מרחב עבודה שיתופי מרובה-דיירים ותפעול',
-    stageBadge: 'שלב 7A — עוזר AI ו-RAG מבודד-דיירים (v1.1.0-rc.1)',
+    stageBadge: 'שלב 7B — חדרי וידאו ואודיו בזמן אמת WebRTC (v1.1.0)',
     themeLight: 'בהיר',
     themeDark: 'כהה',
     localeToggle: 'English (LTR)',
@@ -428,6 +458,21 @@ export const heMessages: TranslationCatalog = {
     deleteThread: 'מחק שיחה',
     approveTool: 'אשר פעולה',
     rejectTool: 'דחה',
+  },
+  rtc: {
+    heading: 'חדרי WebRTC בזמן אמת',
+    createRoom: 'צור חדר',
+    joinRoom: 'הצטרף לשיחה',
+    leaveRoom: 'עזוב שיחה',
+    muteAudio: 'השתק מיקרופון',
+    unmuteAudio: 'בטל השתקה',
+    screenShare: 'שתף מסך',
+    blurBackground: 'טשטוש רקע',
+    iceRestart: 'אתחול ICE',
+    recordingConsent: 'אני מאשר הקלטת שיחה ותמלול AI',
+    startRecording: 'התחל הקלטה',
+    stopRecording: 'עצור הקלטה',
+    activeRecordingBanner: 'הקלטה פעילה: כל המשתתפים מיודעים על הקלטה או תמלול פעילים.',
   },
 };
 

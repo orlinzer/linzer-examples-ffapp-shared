@@ -1477,3 +1477,112 @@ export const AiSettingsResponseSchema = z.object({
   ai_tokens_quota: UsageMeterItemSchema.nullable(),
 });
 export type AiSettingsResponse = z.infer<typeof AiSettingsResponseSchema>;
+
+/** Stage 7B WebRTC Real-Time Rooms, Signaling, TURN Credentials & QoS Contracts. */
+export const RtcSimulcastLayerSchema = z.enum(['audio_only', 'low', 'medium', 'high']);
+export type RtcSimulcastLayer = z.infer<typeof RtcSimulcastLayerSchema>;
+
+export const RtcConsentTypeSchema = z.enum(['recording', 'ai_transcription']);
+export type RtcConsentType = z.infer<typeof RtcConsentTypeSchema>;
+
+export const RtcRoomDtoSchema = z.object({
+  id: z.string().uuid(),
+  tenant_id: z.string().uuid(),
+  host_user_id: z.string().uuid(),
+  title: z.string().min(1),
+  livekit_room_name: z.string().min(1),
+  recording_active: z.boolean(),
+  transcription_active: z.boolean(),
+  participant_count: z.number().int().nonnegative(),
+  started_at: z.string().datetime(),
+  ended_at: z.string().datetime().nullable(),
+});
+export type RtcRoomDto = z.infer<typeof RtcRoomDtoSchema>;
+
+export const CreateRtcRoomRequestSchema = z.object({
+  title: z.string().trim().min(2).max(80),
+});
+export type CreateRtcRoomRequest = z.infer<typeof CreateRtcRoomRequestSchema>;
+
+export const RtcIceServerSchema = z.object({
+  urls: z.array(z.string().min(1)).min(1),
+  username: z.string().optional(),
+  credential: z.string().optional(),
+});
+export type RtcIceServer = z.infer<typeof RtcIceServerSchema>;
+
+export const RtcJoinTokenRequestSchema = z.object({
+  audio_only: z.boolean().default(false),
+  display_name: z.string().trim().min(1).max(80).optional(),
+});
+export type RtcJoinTokenRequest = z.infer<typeof RtcJoinTokenRequestSchema>;
+
+export const RtcRecordingConsentDtoSchema = z.object({
+  room_id: z.string().uuid(),
+  user_id: z.string().uuid(),
+  consent_type: RtcConsentTypeSchema,
+  granted: z.boolean(),
+  recorded_at: z.string().datetime(),
+});
+export type RtcRecordingConsentDto = z.infer<typeof RtcRecordingConsentDtoSchema>;
+
+export const RtcJoinTokenResponseSchema = z.object({
+  room: RtcRoomDtoSchema,
+  livekit_url: z.string().min(1),
+  livekit_token: z.string().min(1),
+  ice_servers: z.array(RtcIceServerSchema),
+  turn_expires_at: z.string().datetime(),
+  recording_banner_required: z.boolean(),
+  recording_notice: z.string().nullable(),
+  simulcast_layers: z.array(RtcSimulcastLayerSchema),
+  consents: z.array(RtcRecordingConsentDtoSchema),
+});
+export type RtcJoinTokenResponse = z.infer<typeof RtcJoinTokenResponseSchema>;
+
+export const RtcRecordingConsentRequestSchema = z.object({
+  consent_type: RtcConsentTypeSchema.default('recording'),
+  granted: z.boolean(),
+});
+export type RtcRecordingConsentRequest = z.infer<typeof RtcRecordingConsentRequestSchema>;
+
+export const RtcRecordingToggleRequestSchema = z.object({
+  active: z.boolean(),
+  consent_type: RtcConsentTypeSchema.default('recording'),
+});
+export type RtcRecordingToggleRequest = z.infer<typeof RtcRecordingToggleRequestSchema>;
+
+export const RtcQosSampleRequestSchema = z.object({
+  rtt_ms: z.number().min(0).max(60000),
+  jitter_ms: z.number().min(0).max(10000),
+  packet_loss_pct: z.number().min(0).max(100),
+  bitrate_kbps: z.number().min(0).max(100000),
+  active_layer: RtcSimulcastLayerSchema,
+  ice_restart_count: z.number().int().min(0).max(50).default(0),
+  audio_only: z.boolean().default(false),
+});
+export type RtcQosSampleRequest = z.infer<typeof RtcQosSampleRequestSchema>;
+
+export const RtcQosEvaluationResponseSchema = z.object({
+  recommended_layer: RtcSimulcastLayerSchema,
+  degraded: z.boolean(),
+  should_restart_ice: z.boolean(),
+  reason: z.string().min(1),
+  recorded_at: z.string().datetime(),
+});
+export type RtcQosEvaluationResponse = z.infer<typeof RtcQosEvaluationResponseSchema>;
+
+export const RtcSignalPayloadSchema = z.object({
+  room_id: z.string().uuid(),
+  signal_type: z.enum([
+    'offer',
+    'answer',
+    'ice_candidate',
+    'ice_restart',
+    'recording_state',
+    'peer_joined',
+    'peer_left',
+  ]),
+  target_user_id: z.string().uuid().optional(),
+  data: z.record(z.string(), z.unknown()).default({}),
+});
+export type RtcSignalPayload = z.infer<typeof RtcSignalPayloadSchema>;

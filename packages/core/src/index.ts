@@ -9,3 +9,4 @@ export * from './adapters/platform';
 export * from './permissions/rationale';
 export * from './observability/pii-scrubber';
 export * from './ai/rag-client';
+export * from './rtc/rtc-client';

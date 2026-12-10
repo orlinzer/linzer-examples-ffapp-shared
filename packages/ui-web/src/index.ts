@@ -10,3 +10,4 @@ export * from './components/AdminModerationDlqPanel';
 export * from './components/BillingMonetizationPanel';
 export * from './components/AdminFlagsReplayPanel';
 export * from './components/AiAssistantPanel';
+export * from './components/RtcRoomsPanel';
