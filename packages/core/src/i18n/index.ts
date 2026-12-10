@@ -131,13 +131,25 @@ export interface TranslationCatalog {
     replaysTab: string;
     runRetention: string;
   };
+  ai: {
+    heading: string;
+    disclosureBanner: string;
+    zeroTrainingBadge: string;
+    promptPlaceholder: string;
+    send: string;
+    stop: string;
+    regenerate: string;
+    deleteThread: string;
+    approveTool: string;
+    rejectTool: string;
+  };
 }
 
 export const enMessages: TranslationCatalog = {
   common: {
     brand: 'Linzer Hub',
     tagline: 'Multi-Tenant Collaborative Workspace & Ops Hub',
-    stageBadge: 'Stage 6 — Observability, Resilience & Production Ops (v1.0.0)',
+    stageBadge: 'Stage 7A — AI Assistant & Tenant-Isolated RAG (v1.1.0-rc.1)',
     themeLight: 'Light',
     themeDark: 'Dark',
     localeToggle: 'עברית (RTL)',
@@ -261,13 +273,26 @@ export const enMessages: TranslationCatalog = {
     replaysTab: 'PII-Masked Session Replays',
     runRetention: 'Run Data Retention Purge',
   },
+  ai: {
+    heading: 'AI Assistant & Tenant RAG',
+    disclosureBanner:
+      'EU AI Act Art. 50: You are interacting with an AI system. Verify citations against workspace records.',
+    zeroTrainingBadge: 'Local Inference · Zero Retention · Zero Third-Party Training',
+    promptPlaceholder: 'Ask grounded questions across your workspace documents...',
+    send: 'Ask AI',
+    stop: 'Stop',
+    regenerate: 'Regenerate',
+    deleteThread: 'Delete Thread',
+    approveTool: 'Approve Action',
+    rejectTool: 'Reject',
+  },
 };
 
 export const heMessages: TranslationCatalog = {
   common: {
     brand: 'לינזר האב',
     tagline: 'מרחב עבודה שיתופי מרובה-דיירים ותפעול',
-    stageBadge: 'שלב 6 — נצפות, עמידות ותפעול ייצור (v1.0.0)',
+    stageBadge: 'שלב 7A — עוזר AI ו-RAG מבודד-דיירים (v1.1.0-rc.1)',
     themeLight: 'בהיר',
     themeDark: 'כהה',
     localeToggle: 'English (LTR)',
@@ -390,6 +415,19 @@ export const heMessages: TranslationCatalog = {
     flagsTab: 'דגלי תכונה והשקה מדורגת',
     replaysTab: 'הקלטות סשן מסוננות PII',
     runRetention: 'הפעל ניקוי שמירת נתונים',
+  },
+  ai: {
+    heading: 'עוזר AI ו-RAG מבודד-דיירים',
+    disclosureBanner:
+      'גילוי נאות (EU AI Act סעיף 50): הינך משוחח עם מערכת בינה מלאכותית. יש לאמת ציטוטים מול מסמכי המרחב.',
+    zeroTrainingBadge: 'הרצה מקומית · אפס שמירה חיצונית · אפס אימון מודלים',
+    promptPlaceholder: 'שאל שאלה מבוססת מסמכים במרחב העבודה...',
+    send: 'שלח ל-AI',
+    stop: 'עצור',
+    regenerate: 'צור מחדש',
+    deleteThread: 'מחק שיחה',
+    approveTool: 'אשר פעולה',
+    rejectTool: 'דחה',
   },
 };
 

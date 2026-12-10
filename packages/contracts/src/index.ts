@@ -494,15 +494,6 @@ export const WsEventEnvelopeSchema = z.object({
 });
 export type WsEventEnvelope = z.infer<typeof WsEventEnvelopeSchema>;
 
-/** AI EU Art. 50 provenance metadata schema. */
-export const AiProvenanceSchema = z.object({
-  model: z.string().min(1),
-  provider: z.string().min(1),
-  disclosure: z.string().min(1),
-  grounded_confidence: z.number().min(0).max(1),
-});
-export type AiProvenance = z.infer<typeof AiProvenanceSchema>;
-
 /** Default-off consent preferences contract (NFR-PRV-001). */
 export const ConsentStateSchema = z.object({
   essential: z.literal(true),
@@ -1396,3 +1387,93 @@ export const RetentionRunResponseSchema = z.object({
   ran_at: z.string().datetime(),
 });
 export type RetentionRunResponse = z.infer<typeof RetentionRunResponseSchema>;
+
+/** Stage 7A — AI Assistant, Tenant-Isolated RAG, Safety Firewall & HITL Approvals (v1.1.0). */
+export const AiProvenanceSchema = z.object({
+  ai_generated: z.literal(true),
+  eu_ai_act_art50_notice: z.string().min(1),
+  provider_mode: z.enum(['local_ollama', 'local_sandbox']),
+  model: z.string().min(1),
+  zero_retention: z.literal(true),
+  no_training: z.literal(true),
+  generated_at: z.string().datetime(),
+});
+export type AiProvenance = z.infer<typeof AiProvenanceSchema>;
+
+export const AiCitationSchema = z.object({
+  index: z.number().int().positive(),
+  item_id: z.string().uuid(),
+  title: z.string().min(1),
+  excerpt: z.string().min(1),
+  score: z.number(),
+});
+export type AiCitation = z.infer<typeof AiCitationSchema>;
+
+export const AiToolApprovalDtoSchema = z.object({
+  id: z.string().uuid(),
+  thread_id: z.string().uuid(),
+  tool_name: z.string().min(1),
+  arguments: z.record(z.string(), z.unknown()),
+  status: z.enum(['pending', 'approved', 'rejected', 'executed']),
+  result: z.record(z.string(), z.unknown()).nullable().optional(),
+  created_at: z.string().datetime(),
+  decided_at: z.string().datetime().nullable(),
+});
+export type AiToolApprovalDto = z.infer<typeof AiToolApprovalDtoSchema>;
+
+export const AiThreadDtoSchema = z.object({
+  id: z.string().uuid(),
+  tenant_id: z.string().uuid(),
+  title: z.string().min(1),
+  summary_text: z.string().nullable(),
+  message_count: z.number().int().nonnegative(),
+  created_at: z.string().datetime(),
+  updated_at: z.string().datetime(),
+});
+export type AiThreadDto = z.infer<typeof AiThreadDtoSchema>;
+
+export const AiMessageDtoSchema = z.object({
+  id: z.string().uuid(),
+  thread_id: z.string().uuid(),
+  role: z.enum(['user', 'assistant', 'tool']),
+  content: z.string(),
+  citations: z.array(AiCitationSchema).default([]),
+  provenance: AiProvenanceSchema.nullable().optional(),
+  rating: z.number().int().min(-1).max(1).nullable().default(null),
+  tokens_in: z.number().int().nonnegative().default(0),
+  tokens_out: z.number().int().nonnegative().default(0),
+  created_at: z.string().datetime(),
+});
+export type AiMessageDto = z.infer<typeof AiMessageDtoSchema>;
+
+export const AiChatRequestSchema = z.object({
+  thread_id: z.string().uuid().optional(),
+  message: z.string().trim().min(1).max(4000),
+  regenerate: z.boolean().default(false),
+  min_confidence: z.number().min(0).max(1).optional(),
+  acknowledge_disclosure: z.boolean().default(true),
+});
+export type AiChatRequest = z.infer<typeof AiChatRequestSchema>;
+
+export const AiApprovalDecisionRequestSchema = z.object({
+  decision: z.enum(['approve', 'reject']),
+});
+export type AiApprovalDecisionRequest = z.infer<typeof AiApprovalDecisionRequestSchema>;
+
+export const AiFeedbackRequestSchema = z.object({
+  rating: z.union([z.literal(1), z.literal(-1)]),
+});
+export type AiFeedbackRequest = z.infer<typeof AiFeedbackRequestSchema>;
+
+export const AiSettingsResponseSchema = z.object({
+  provider_mode: z.enum(['local_ollama', 'local_sandbox']),
+  model: z.string().min(1),
+  embedding_model: z.string().min(1),
+  zero_retention: z.literal(true),
+  no_training: z.literal(true),
+  subprocessors: z.array(z.string()),
+  eu_ai_act_art50_notice: z.string().min(1),
+  min_confidence_default: z.number().min(0).max(1),
+  ai_tokens_quota: UsageMeterItemSchema.nullable(),
+});
+export type AiSettingsResponse = z.infer<typeof AiSettingsResponseSchema>;

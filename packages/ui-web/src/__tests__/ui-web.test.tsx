@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
   AdminFlagsReplayPanel,
+  AiAssistantPanel,
   AuthAccountPanel,
   BillingMonetizationPanel,
   CookieConsentBanner,
@@ -180,5 +181,19 @@ describe('@ffapp/ui-web', () => {
     expect(screen.getByText(/Feature Flags & Rollouts/i)).toBeTruthy();
     expect(screen.getByText(/Minimum Client Versions/i)).toBeTruthy();
     await Promise.resolve();
+  });
+
+  it('renders AiAssistantPanel with EU AI Act Article 50 disclosure and local zero-training badge (FR-AI-001/002)', () => {
+    render(
+      <AiAssistantPanel
+        apiBaseUrl="http://127.0.0.1:4000"
+        mode="cookie"
+        locale="en"
+        user={null}
+        accessToken={null}
+      />,
+    );
+    expect(screen.getByText(/EU AI Act Art. 50:/i)).toBeTruthy();
+    expect(screen.getAllByText(/Zero Third-Party Training/i).length).toBeGreaterThanOrEqual(1);
   });
 });

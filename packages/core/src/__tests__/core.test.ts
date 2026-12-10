@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
+  EU_AI_ACT_ART50_NOTICE,
   createAuthSessionStore,
   createConsentStore,
   createEntitlementStore,
@@ -7,6 +8,7 @@ import {
   createWorkspaceCacheStore,
   enMessages,
   evaluateRolloutFlag,
+  formatCitationLabel,
   formatCurrency,
   formatDistance,
   getDirection,
@@ -15,6 +17,7 @@ import {
   hasAnalyticsConsent,
   heMessages,
   isSemverAtLeast,
+  parseSseChunk,
   scrubPiiObject,
   scrubPiiString,
   shouldRenderAds,
@@ -252,5 +255,16 @@ describe('@ffapp/core', () => {
     expect(evaluateRolloutFlag('flag_x', true, 0, 'user-1')).toBe(false);
     expect(isSemverAtLeast('1.0.0', '0.5.0')).toBe(true);
     expect(isSemverAtLeast('0.4.9', '0.5.0')).toBe(false);
+  });
+
+  it('parses AI SSE chunks, formats citations, and carries EU AI Act Art 50 notice (FR-AI-001/004/005)', () => {
+    expect(EU_AI_ACT_ART50_NOTICE).toContain('EU AI Act Article 50');
+    const parsed = parseSseChunk(
+      'event: provenance\ndata: {"ai_generated":true}\n\nevent: token\ndata: {"text":"Hello"}\n\nevent: partial',
+    );
+    expect(parsed.events).toHaveLength(2);
+    expect(parsed.events[0]).toEqual({ event: 'provenance', data: '{"ai_generated":true}' });
+    expect(parsed.rest).toBe('event: partial');
+    expect(formatCitationLabel(1, 'Runbook v1', 0.87)).toBe('[1] Runbook v1 (87%)');
   });
 });
