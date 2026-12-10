@@ -1,30 +1,41 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   EU_AI_ACT_ART50_NOTICE,
+  HAPTIC_PATTERNS,
+  buildQrSvgPayload,
   computeAdaptiveSimulcastLayer,
   computeIceRestartBackoffMs,
   createAuthSessionStore,
   createConsentStore,
   createEntitlementStore,
   createFfappI18n,
+  createNavigationStateRestorer,
   createWorkspaceCacheStore,
   enMessages,
+  evaluateMobileTrackingPermission,
   evaluateRecordingBanner,
   evaluateRolloutFlag,
+  evaluateStoreReviewEligibility,
+  expandRruleOccurrences,
   formatCitationLabel,
   formatCurrency,
   formatDistance,
+  generateRfc5545Ics,
   getDirection,
   getPermissionRationale,
   getRecoveryBannerState,
   hasAnalyticsConsent,
   heMessages,
   isSemverAtLeast,
+  parseQrCodePayload,
+  parseSafeDeepLink,
   parseSseChunk,
+  resolveAdaptiveMediaPlayback,
   resolveAudioOnlyFallback,
   scrubPiiObject,
   scrubPiiString,
   shouldRenderAds,
+  triggerSafeHaptic,
   validateSafeRedirect,
 } from '../index';
 
@@ -306,5 +317,65 @@ describe('@ffapp/core', () => {
     expect(lateBanner.bannerRequired).toBe(true);
     expect(lateBanner.lateJoinerWarning).toBe(true);
     expect(lateBanner.message).toContain('Acknowledge consent');
+  });
+
+  it('implements Stage 8 ICS/RRULE, QR, deep links, review throttling, nav state restore, ATT/AD_ID, haptics, and HLS playback', () => {
+    const occ = expandRruleOccurrences('2026-12-15T09:00:00.000Z', 'FREQ=DAILY;INTERVAL=1;COUNT=3', 3);
+    expect(occ).toHaveLength(3);
+    const cal = generateRfc5545Ics({
+      title: 'Weekly Sync',
+      description: 'Notes',
+      start_iso: '2026-12-15T09:00:00.000Z',
+      duration_minutes: 30,
+      rrule: 'FREQ=WEEKLY;COUNT=2',
+      count: 2,
+    });
+    expect(cal.ics).toContain('BEGIN:VCALENDAR');
+    expect(cal.ics).toContain('RRULE:FREQ=WEEKLY;COUNT=2');
+
+    const svg = buildQrSvgPayload('linzerhub://workspace/w1?ref=tok123');
+    expect(svg).toContain('<svg');
+    expect(parseQrCodePayload('otpauth://totp/LinzerHub').kind).toBe('totp');
+    expect(parseSafeDeepLink('javascript:alert(1)').valid).toBe(false);
+    expect(parseSafeDeepLink('linzerhub://items/123?ref=abc999')).toEqual({
+      valid: true,
+      path: '/items/123',
+      attributionToken: 'abc999',
+    });
+
+    expect(
+      evaluateStoreReviewEligibility({
+        completedMilestones: 3,
+        lastPromptedAtIso: null,
+        promptsThisYear: 0,
+      }).eligible,
+    ).toBe(true);
+    expect(
+      evaluateStoreReviewEligibility({
+        completedMilestones: 5,
+        lastPromptedAtIso: new Date().toISOString(),
+        promptsThisYear: 1,
+      }).eligible,
+    ).toBe(false);
+
+    const backing = new Map<string, string>();
+    const restorer = createNavigationStateRestorer({
+      getItem: (k) => backing.get(k) ?? null,
+      setItem: (k, v) => void backing.set(k, v),
+      removeItem: (k) => void backing.delete(k),
+    });
+    restorer.save({ route: '/items/42', draftTitle: 'Saved Draft' });
+    expect(restorer.restore()?.draftTitle).toBe('Saved Draft');
+    restorer.clear();
+    expect(restorer.restore()).toBeNull();
+
+    expect(evaluateMobileTrackingPermission({ platform: 'ios', attStatus: 'denied' }).canTrackCrossApp).toBe(false);
+    expect(evaluateMobileTrackingPermission({ platform: 'android', androidAdIdOptOut: true }).personalizedAdsAllowed).toBe(
+      false,
+    );
+    expect(HAPTIC_PATTERNS.success.intensity).toBe('medium');
+    expect(triggerSafeHaptic('success', true, () => undefined)).toBe(true);
+    expect(triggerSafeHaptic('error', false, () => undefined)).toBe(false);
+    expect(resolveAdaptiveMediaPlayback('https://cdn.example.com/v.m3u8').protocol).toBe('hls');
   });
 });

@@ -158,13 +158,22 @@ export interface TranslationCatalog {
     stopRecording: string;
     activeRecordingBanner: string;
   };
+  extensions: {
+    heading: string;
+    tagLocation: string;
+    nearbySearch: string;
+    exportIcs: string;
+    generateQr: string;
+    dictateVoice: string;
+    checkUpdate: string;
+  };
 }
 
 export const enMessages: TranslationCatalog = {
   common: {
     brand: 'Linzer Hub',
     tagline: 'Multi-Tenant Collaborative Workspace & Ops Hub',
-    stageBadge: 'Stage 7B — WebRTC Real-Time Rooms (v1.1.0)',
+    stageBadge: 'Stage 8 — Native OS Polish & Store Readiness (v1.2.0)',
     themeLight: 'Light',
     themeDark: 'Dark',
     localeToggle: 'עברית (RTL)',
@@ -316,13 +325,22 @@ export const enMessages: TranslationCatalog = {
     stopRecording: 'Stop Recording',
     activeRecordingBanner: 'Recording Active: All participants are notified of active recording/transcription.',
   },
+  extensions: {
+    heading: 'Native Extensions, Geo, Calendar, QR & Voice (Stage 8)',
+    tagLocation: 'Tag Coordinates (PostGIS)',
+    nearbySearch: 'Search Nearby Items',
+    exportIcs: 'Export .ics (RRULE)',
+    generateQr: 'Generate Invite QR',
+    dictateVoice: 'Dictate Voice Note',
+    checkUpdate: 'Check Desktop Update',
+  },
 };
 
 export const heMessages: TranslationCatalog = {
   common: {
     brand: 'לינזר האב',
     tagline: 'מרחב עבודה שיתופי מרובה-דיירים ותפעול',
-    stageBadge: 'שלב 7B — חדרי וידאו ואודיו בזמן אמת WebRTC (v1.1.0)',
+    stageBadge: 'שלב 8 — ליטוש מערכת הפעלה ומוכנות לחנויות (v1.2.0)',
     themeLight: 'בהיר',
     themeDark: 'כהה',
     localeToggle: 'English (LTR)',
@@ -473,6 +491,15 @@ export const heMessages: TranslationCatalog = {
     startRecording: 'התחל הקלטה',
     stopRecording: 'עצור הקלטה',
     activeRecordingBanner: 'הקלטה פעילה: כל המשתתפים מיודעים על הקלטה או תמלול פעילים.',
+  },
+  extensions: {
+    heading: 'תוספים מתקדמים: מיקום PostGIS, יומן ICS, QR וקול',
+    tagLocation: 'שייך מיקום (PostGIS)',
+    nearbySearch: 'חיפוש לפי קרבה',
+    exportIcs: 'ייצוא יומן .ics',
+    generateQr: 'יצירת קוד QR להזמנה',
+    dictateVoice: 'הכתבה קולית',
+    checkUpdate: 'בדוק עדכון Desktop',
   },
 };
 

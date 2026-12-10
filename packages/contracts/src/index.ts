@@ -1586,3 +1586,82 @@ export const RtcSignalPayloadSchema = z.object({
   data: z.record(z.string(), z.unknown()).default({}),
 });
 export type RtcSignalPayload = z.infer<typeof RtcSignalPayloadSchema>;
+
+/** Stage 8 Native OS Polish, PostGIS Geo, Calendar ICS, Voice STT, Attribution & Update Manifest Contracts. */
+export const GeoLocationTagRequestSchema = z.object({
+  lat: z.number().min(-90).max(90),
+  lng: z.number().min(-180).max(180),
+  label: z.string().trim().min(1).max(120).optional(),
+});
+export type GeoLocationTagRequest = z.infer<typeof GeoLocationTagRequestSchema>;
+
+export const GeoNearbyItemDtoSchema = z.object({
+  item_id: z.string().uuid(),
+  title: z.string().min(1),
+  geo_label: z.string().nullable(),
+  lat: z.number(),
+  lng: z.number(),
+  distance_meters: z.number().nonnegative(),
+});
+export type GeoNearbyItemDto = z.infer<typeof GeoNearbyItemDtoSchema>;
+
+export const CalendarIcsRequestSchema = z.object({
+  title: z.string().trim().min(1).max(120),
+  description: z.string().trim().max(500).default(''),
+  start_iso: z.string().datetime(),
+  duration_minutes: z.number().int().min(5).max(1440).default(30),
+  rrule: z.string().trim().max(120).optional(),
+  count: z.number().int().min(1).max(52).default(3),
+});
+export type CalendarIcsRequest = z.infer<typeof CalendarIcsRequestSchema>;
+
+export const CalendarIcsResponseSchema = z.object({
+  ics: z.string().min(1),
+  occurrences: z.array(z.string().datetime()),
+});
+export type CalendarIcsResponse = z.infer<typeof CalendarIcsResponseSchema>;
+
+export const VoiceTranscribeRequestSchema = z.object({
+  audio_base64: z.string().max(1_000_000).optional(),
+  hint_text: z.string().trim().max(1000).optional(),
+  language: z.string().trim().min(2).max(10).default('en'),
+});
+export type VoiceTranscribeRequest = z.infer<typeof VoiceTranscribeRequestSchema>;
+
+export const VoiceTranscribeResponseSchema = z.object({
+  text: z.string().min(1),
+  language: z.string().min(2),
+  provider: z.enum(['local_whisper', 'sandbox_stt']),
+  duration_ms: z.number().int().nonnegative(),
+});
+export type VoiceTranscribeResponse = z.infer<typeof VoiceTranscribeResponseSchema>;
+
+export const DeferredAttributionCreateRequestSchema = z.object({
+  workspace_id: z.string().uuid().optional(),
+  deep_link_path: z.string().trim().min(1).max(200),
+});
+export type DeferredAttributionCreateRequest = z.infer<typeof DeferredAttributionCreateRequestSchema>;
+
+export const DeferredAttributionClaimRequestSchema = z.object({
+  token: z.string().trim().min(8).max(128),
+  platform: z.enum(['ios', 'android', 'desktop', 'web']).default('ios'),
+});
+export type DeferredAttributionClaimRequest = z.infer<typeof DeferredAttributionClaimRequestSchema>;
+
+export const DeferredAttributionResponseSchema = z.object({
+  token: z.string().min(8),
+  deep_link_path: z.string().min(1),
+  claimed: z.boolean(),
+  claimed_at: z.string().datetime().nullable(),
+});
+export type DeferredAttributionResponse = z.infer<typeof DeferredAttributionResponseSchema>;
+
+export const DesktopUpdateManifestSchema = z.object({
+  version: z.string().min(1),
+  release_date: z.string().datetime(),
+  sha256: z.string().regex(/^[0-9a-fA-F]{64}$/),
+  signature_ed25519: z.string().min(16),
+  download_url: z.string().url(),
+  notes: z.string().min(1),
+});
+export type DesktopUpdateManifest = z.infer<typeof DesktopUpdateManifestSchema>;

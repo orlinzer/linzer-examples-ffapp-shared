@@ -11,3 +11,4 @@ export * from './components/BillingMonetizationPanel';
 export * from './components/AdminFlagsReplayPanel';
 export * from './components/AiAssistantPanel';
 export * from './components/RtcRoomsPanel';
+export * from './components/DomainExtensionsPanel';

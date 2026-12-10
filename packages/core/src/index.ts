@@ -10,3 +10,4 @@ export * from './permissions/rationale';
 export * from './observability/pii-scrubber';
 export * from './ai/rag-client';
 export * from './rtc/rtc-client';
+export * from './extensions/domain-extensions';

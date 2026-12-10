@@ -21,10 +21,16 @@ import {
   CreateImportRequestSchema,
   CreateItemRequestSchema,
   CreateReportRequestSchema,
+  CreateRtcRoomRequestSchema,
   CreateSessionReplayRequestSchema,
   CreateSupportTicketRequestSchema,
   CreateWebhookRequestSchema,
   CreateWorkspaceRequestSchema,
+  DeferredAttributionClaimRequestSchema,
+  DesktopUpdateManifestSchema,
+  GeoLocationTagRequestSchema,
+  CalendarIcsRequestSchema,
+  VoiceTranscribeRequestSchema,
   DevBillingSimRequestSchema,
   DlqJobDtoSchema,
   FeatureFlagDtoSchema,
@@ -535,5 +541,31 @@ describe('@ffapp/contracts', () => {
         data: { attempt: 1 },
       }).signal_type,
     ).toBe('ice_restart');
+  });
+
+  it('validates Stage 8 geo, calendar, voice, deferred attribution, and desktop update contracts', () => {
+    expect(GeoLocationTagRequestSchema.parse({ lat: 37.7749, lng: -122.4194, label: 'SF HQ' }).label).toBe('SF HQ');
+    expect(
+      CalendarIcsRequestSchema.parse({
+        title: 'Standup',
+        start_iso: '2026-12-15T09:00:00.000Z',
+        duration_minutes: 30,
+        rrule: 'FREQ=WEEKLY;COUNT=2',
+      }).count,
+    ).toBe(3);
+    expect(VoiceTranscribeRequestSchema.parse({ hint_text: 'Check RLS' }).language).toBe('en');
+    expect(
+      DeferredAttributionClaimRequestSchema.parse({ token: 'attr-tok-1234', platform: 'ios' }).platform,
+    ).toBe('ios');
+    expect(
+      DesktopUpdateManifestSchema.parse({
+        version: '1.2.0',
+        release_date: '2026-12-10T22:00:00.000Z',
+        sha256: 'a'.repeat(64),
+        signature_ed25519: 'sig-base64url-placeholder-1234',
+        download_url: 'https://releases.linzerhub.local/desktop-1.2.0.AppImage',
+        notes: 'Stage 8 signed update release',
+      }).version,
+    ).toBe('1.2.0');
   });
 });

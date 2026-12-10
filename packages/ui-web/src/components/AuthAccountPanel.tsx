@@ -402,13 +402,21 @@ export function AuthAccountPanel({
               <form onSubmit={(e) => void handleLogin(e)} style={{ display: 'grid', gap: '10px' }}>
                 <label style={{ display: 'grid', gap: '4px', fontSize: '13px' }}>
                   Email
-                  <input style={inputStyle} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  <input
+                    style={inputStyle}
+                    type="email"
+                    autoComplete="username webauthn"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
                 </label>
                 <label style={{ display: 'grid', gap: '4px', fontSize: '13px' }}>
                   Password
                   <input
                     style={inputStyle}
                     type="password"
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -419,6 +427,8 @@ export function AuthAccountPanel({
                   <input
                     style={inputStyle}
                     type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
                     value={totpCode}
                     placeholder="Optional"
                     onChange={(e) => setTotpCode(e.target.value)}

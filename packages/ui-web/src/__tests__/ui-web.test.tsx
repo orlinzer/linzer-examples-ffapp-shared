@@ -8,6 +8,7 @@ import {
   AuthAccountPanel,
   BillingMonetizationPanel,
   CookieConsentBanner,
+  DomainExtensionsPanel,
   RtcRoomsPanel,
   SystemStatusDashboard,
   WorkspaceHubPanel,
@@ -213,5 +214,20 @@ describe('@ffapp/ui-web', () => {
     expect(screen.getByLabelText(/Live mic level meter/i)).toBeTruthy();
     fireEvent.click(screen.getByLabelText(/Simulate Camera Denied Fallback/i));
     expect(screen.getByText(/audio-only fallback/i)).toBeTruthy();
+  });
+
+  it('renders DomainExtensionsPanel QR generator, Share Sheet, media controls, and offline auth hint (Stage 8)', () => {
+    render(
+      <DomainExtensionsPanel
+        apiBaseUrl="http://127.0.0.1:4000"
+        mode="cookie"
+        locale="en"
+        user={null}
+        accessToken={null}
+      />,
+    );
+    expect(screen.getByText(/Media Pipeline: HLS/i)).toBeTruthy();
+    fireEvent.click(screen.getByText('Generate Invite QR'));
+    expect(screen.getByLabelText('Generated invite QR code')).toBeTruthy();
   });
 });
