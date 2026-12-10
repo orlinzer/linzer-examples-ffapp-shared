@@ -125,13 +125,19 @@ export interface TranslationCatalog {
     adSlotLabel: string;
     adFreeActive: string;
   };
+  ops: {
+    forceUpdateTitle: string;
+    flagsTab: string;
+    replaysTab: string;
+    runRetention: string;
+  };
 }
 
 export const enMessages: TranslationCatalog = {
   common: {
     brand: 'Linzer Hub',
     tagline: 'Multi-Tenant Collaborative Workspace & Ops Hub',
-    stageBadge: 'Stage 5 — Monetization, Quotas & Ad-Policy Reference (v0.5.0)',
+    stageBadge: 'Stage 6 — Observability, Resilience & Production Ops (v1.0.0)',
     themeLight: 'Light',
     themeDark: 'Dark',
     localeToggle: 'עברית (RTL)',
@@ -249,13 +255,19 @@ export const enMessages: TranslationCatalog = {
     adSlotLabel: 'Sponsored Test Slot (320x100 Reserved)',
     adFreeActive: 'Ad-free experience unlocked via active paid entitlement.',
   },
+  ops: {
+    forceUpdateTitle: 'Client Update Required (HTTP 426)',
+    flagsTab: 'Feature Flags & Rollouts',
+    replaysTab: 'PII-Masked Session Replays',
+    runRetention: 'Run Data Retention Purge',
+  },
 };
 
 export const heMessages: TranslationCatalog = {
   common: {
     brand: 'לינזר האב',
     tagline: 'מרחב עבודה שיתופי מרובה-דיירים ותפעול',
-    stageBadge: 'שלב 5 — מונטיזציה, מכסות ותאימות מודעות (v0.5.0)',
+    stageBadge: 'שלב 6 — נצפות, עמידות ותפעול ייצור (v1.0.0)',
     themeLight: 'בהיר',
     themeDark: 'כהה',
     localeToggle: 'English (LTR)',
@@ -372,6 +384,12 @@ export const heMessages: TranslationCatalog = {
     revokedBanner: 'הגישה בתשלום בוטלה (החזר/הכחשה/שיתוף משפחתי). המנוי הוחזר ל-Free.',
     adSlotLabel: 'מודעת בדיקה (320x100 שמורה)',
     adFreeActive: 'חוויית שימוש ללא פרסומות פעילה למנויי Pro.',
+  },
+  ops: {
+    forceUpdateTitle: 'נדרש עדכון אפליקציה (HTTP 426)',
+    flagsTab: 'דגלי תכונה והשקה מדורגת',
+    replaysTab: 'הקלטות סשן מסוננות PII',
+    runRetention: 'הפעל ניקוי שמירת נתונים',
   },
 };
 

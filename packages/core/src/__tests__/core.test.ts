@@ -6,6 +6,7 @@ import {
   createFfappI18n,
   createWorkspaceCacheStore,
   enMessages,
+  evaluateRolloutFlag,
   formatCurrency,
   formatDistance,
   getDirection,
@@ -13,6 +14,9 @@ import {
   getRecoveryBannerState,
   hasAnalyticsConsent,
   heMessages,
+  isSemverAtLeast,
+  scrubPiiObject,
+  scrubPiiString,
   shouldRenderAds,
   validateSafeRedirect,
 } from '../index';
@@ -53,6 +57,7 @@ describe('@ffapp/core', () => {
     expect(Object.keys(enMessages.compliance)).toEqual(Object.keys(heMessages.compliance));
     expect(Object.keys(enMessages.notifications)).toEqual(Object.keys(heMessages.notifications));
     expect(Object.keys(enMessages.billing)).toEqual(Object.keys(heMessages.billing));
+    expect(Object.keys(enMessages.ops)).toEqual(Object.keys(heMessages.ops));
     expect(getDirection('en')).toBe('ltr');
     expect(getDirection('he')).toBe('rtl');
 
@@ -226,5 +231,26 @@ describe('@ffapp/core', () => {
     expect(getRecoveryBannerState('grace_period')).toBe('grace_period');
     expect(getRecoveryBannerState('on_hold')).toBe('on_hold');
     expect(getRecoveryBannerState('revoked')).toBe('revoked');
+  });
+
+  it('scrubs PII/secrets, evaluates rollout buckets, and compares semver minimum versions (FR-SUP-006, NFR-PRV-003)', () => {
+    expect(scrubPiiString('contact alice@linzerhub.local phone +14155552671')).toBe(
+      'contact [REDACTED_EMAIL] phone [REDACTED_PHONE]',
+    );
+    const scrubbed = scrubPiiObject({
+      email: 'alice@example.com',
+      password: 'Password123!',
+      note: 'token lzh_live_abcdef123456',
+    });
+    expect(scrubbed).toEqual({
+      email: '[REDACTED]',
+      password: '[REDACTED]',
+      note: 'token [REDACTED_API_KEY]',
+    });
+
+    expect(evaluateRolloutFlag('flag_x', true, 100, 'user-1')).toBe(true);
+    expect(evaluateRolloutFlag('flag_x', true, 0, 'user-1')).toBe(false);
+    expect(isSemverAtLeast('1.0.0', '0.5.0')).toBe(true);
+    expect(isSemverAtLeast('0.4.9', '0.5.0')).toBe(false);
   });
 });

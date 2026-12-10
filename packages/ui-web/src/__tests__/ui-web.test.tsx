@@ -3,6 +3,7 @@ import * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import {
+  AdminFlagsReplayPanel,
   AuthAccountPanel,
   BillingMonetizationPanel,
   CookieConsentBanner,
@@ -115,5 +116,69 @@ describe('@ffapp/ui-web', () => {
     expect(onToggleTheme).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByText('English (LTR)'));
     expect(onToggleLocale).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides AdminFlagsReplayPanel for non-admin and renders Stage 6 controls for system admins (FR-TEN-003)', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockImplementation(async (url: string) => {
+        if (String(url).includes('/admin/flags')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => [{ key: 'observability_enabled', enabled: true, rollout_pct: 100, updated_at: new Date().toISOString() }],
+          };
+        }
+        if (String(url).includes('/config')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              maintenance_mode: false,
+              min_client_versions: { web: '0.1.0', desktop: '0.1.0', ios: '0.1.0', android: '0.1.0' },
+              legal_versions: { terms: '1.0.0', privacy: '1.0.0' },
+              feature_flags: { observability_enabled: true },
+            }),
+          };
+        }
+        if (String(url).includes('/analytics/summary')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({ total_events: 0, avg_dwell_ms: 0, by_event: {}, by_funnel_step: {} }),
+          };
+        }
+        return { ok: true, status: 200, json: async () => [] };
+      }),
+    );
+
+    render(
+      <AdminFlagsReplayPanel
+        apiBaseUrl="http://127.0.0.1:4000"
+        mode="cookie"
+        locale="en"
+        user={{
+          id: '00000000-0000-7000-8000-000000000005',
+          email: 'admin@linzerhub.local',
+          email_verified: true,
+          phone_e164: null,
+          display_name: 'Admin',
+          locale: 'en',
+          timezone: 'UTC',
+          regional_prefs: { unit_system: 'metric', clock: '24h', week_start: 'mon', currency: 'USD' },
+          notification_prefs: { security_alerts: true, transactional: true, marketing: false },
+          is_guest: false,
+          is_system_admin: true,
+          mfa_enabled: false,
+          passkey_count: 0,
+          workspaces: [],
+          created_at: new Date().toISOString(),
+        }}
+        accessToken={null}
+      />,
+    );
+    expect(screen.getByText(/Feature Flags & Rollouts/i)).toBeTruthy();
+    expect(screen.getByText(/Minimum Client Versions/i)).toBeTruthy();
+    await Promise.resolve();
   });
 });

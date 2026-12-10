@@ -7,3 +7,4 @@ export * from './stores/entitlements';
 export * from './auth/redirect';
 export * from './adapters/platform';
 export * from './permissions/rationale';
+export * from './observability/pii-scrubber';

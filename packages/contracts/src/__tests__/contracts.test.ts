@@ -3,6 +3,7 @@ import {
   AcceptLegalRequestSchema,
   AdSlotConfigResponseSchema,
   AdSsvCallbackRequestSchema,
+  AnalyticsSummaryResponseSchema,
   AuthTokenResponseSchema,
   BillingCatalogResponseSchema,
   CheckoutRequestSchema,
@@ -11,21 +12,26 @@ import {
   CreateImportRequestSchema,
   CreateItemRequestSchema,
   CreateReportRequestSchema,
+  CreateSessionReplayRequestSchema,
   CreateSupportTicketRequestSchema,
   CreateWebhookRequestSchema,
   CreateWorkspaceRequestSchema,
   DevBillingSimRequestSchema,
   DlqJobDtoSchema,
+  FeatureFlagDtoSchema,
   GdprExportJobSchema,
   ItemDtoSchema,
   LoginRequestSchema,
   MediaPresignRequestSchema,
+  MinClientVersionsSchema,
   NotificationListResponseSchema,
   ProblemDetailsSchema,
   PublicStatusResponseSchema,
   RbacCheckResponseSchema,
   RegisterRequestSchema,
+  RetentionRunResponseSchema,
   SystemMetaResponseSchema,
+  TrackAnalyticsEventRequestSchema,
   UpdateConsentRequestSchema,
   WorkspaceEntitlementResponseSchema,
   WsEventEnvelopeSchema,
@@ -341,5 +347,54 @@ describe('@ffapp/contracts', () => {
         used_value: 40,
       }).scenario,
     ).toBe('set_meter_usage');
+  });
+
+  it('validates Stage 6 feature flags, min client versions, analytics, replays, and retention schemas', () => {
+    expect(
+      FeatureFlagDtoSchema.parse({
+        key: 'observability_enabled',
+        enabled: true,
+        rollout_pct: 100,
+        updated_at: new Date().toISOString(),
+      }).rollout_pct,
+    ).toBe(100);
+    expect(
+      MinClientVersionsSchema.parse({ web: '0.1.0', desktop: '0.1.0', ios: '0.1.0', android: '0.1.0' }).web,
+    ).toBe('0.1.0');
+    expect(
+      TrackAnalyticsEventRequestSchema.parse({
+        event_name: 'page_view',
+        funnel_step: 'activation',
+        dwell_ms: 1200,
+        consent_analytics: true,
+        properties: { route: '/' },
+      }).event_name,
+    ).toBe('page_view');
+    expect(
+      AnalyticsSummaryResponseSchema.parse({
+        total_events: 1,
+        avg_dwell_ms: 1200,
+        by_event: { page_view: 1 },
+        by_funnel_step: { activation: 1 },
+      }).total_events,
+    ).toBe(1);
+    expect(
+      CreateSessionReplayRequestSchema.parse({
+        route: '/',
+        duration_ms: 3500,
+        consent_replay: true,
+        events: [{ type: 'input', timestamp: 120, selector: '#email', value: 'user@example.com' }],
+      }).events,
+    ).toHaveLength(1);
+    expect(
+      RetentionRunResponseSchema.parse({
+        expired_tokens_deleted: 2,
+        aged_trash_deleted: 1,
+        aged_analytics_deleted: 0,
+        audit_partitions_checked: 1,
+        audit_partitions_dropped: 0,
+        ran_at: new Date().toISOString(),
+      }).audit_partitions_checked,
+    ).toBe(1);
   });
 });

@@ -1316,3 +1316,83 @@ export const DevBillingSimRequestSchema = z.object({
   used_value: z.number().int().nonnegative().optional(),
 });
 export type DevBillingSimRequest = z.infer<typeof DevBillingSimRequestSchema>;
+
+/** Stage 6 — Observability, Feature Flags, Analytics, Replays, Force-Update & Retention (v1.0.0). */
+export const FeatureFlagDtoSchema = z.object({
+  key: z.string().min(1),
+  enabled: z.boolean(),
+  rollout_pct: z.number().int().min(0).max(100),
+  updated_at: z.string().datetime(),
+});
+export type FeatureFlagDto = z.infer<typeof FeatureFlagDtoSchema>;
+
+export const UpdateFeatureFlagRequestSchema = z.object({
+  enabled: z.boolean().optional(),
+  rollout_pct: z.number().int().min(0).max(100).optional(),
+});
+export type UpdateFeatureFlagRequest = z.infer<typeof UpdateFeatureFlagRequestSchema>;
+
+export const MinClientVersionsSchema = z.object({
+  web: z.string().regex(/^\d+\.\d+\.\d+$/),
+  desktop: z.string().regex(/^\d+\.\d+\.\d+$/),
+  ios: z.string().regex(/^\d+\.\d+\.\d+$/),
+  android: z.string().regex(/^\d+\.\d+\.\d+$/),
+});
+export type MinClientVersions = z.infer<typeof MinClientVersionsSchema>;
+
+export const TrackAnalyticsEventRequestSchema = z.object({
+  event_name: z.string().trim().min(1).max(64),
+  funnel_step: z.string().trim().max(64).optional(),
+  dwell_ms: z.number().int().min(0).max(86400000).default(0),
+  tenant_id: z.string().uuid().optional(),
+  consent_analytics: z.boolean().default(false),
+  properties: z.record(z.string(), z.unknown()).default({}),
+});
+export type TrackAnalyticsEventRequest = z.infer<typeof TrackAnalyticsEventRequestSchema>;
+
+export const AnalyticsSummaryResponseSchema = z.object({
+  total_events: z.number().int().nonnegative(),
+  avg_dwell_ms: z.number().nonnegative(),
+  by_event: z.record(z.string(), z.number().int().nonnegative()),
+  by_funnel_step: z.record(z.string(), z.number().int().nonnegative()),
+});
+export type AnalyticsSummaryResponse = z.infer<typeof AnalyticsSummaryResponseSchema>;
+
+export const ReplayDomEventSchema = z.object({
+  type: z.string().trim().min(1).max(40),
+  timestamp: z.number().int().nonnegative(),
+  selector: z.string().max(120).optional(),
+  text: z.string().max(500).optional(),
+  value: z.string().max(500).optional(),
+});
+export type ReplayDomEvent = z.infer<typeof ReplayDomEventSchema>;
+
+export const CreateSessionReplayRequestSchema = z.object({
+  tenant_id: z.string().uuid().optional(),
+  route: z.string().trim().min(1).max(200),
+  duration_ms: z.number().int().min(0).max(3600000).default(0),
+  consent_replay: z.boolean().default(false),
+  events: z.array(ReplayDomEventSchema).max(200).default([]),
+});
+export type CreateSessionReplayRequest = z.infer<typeof CreateSessionReplayRequestSchema>;
+
+export const SessionReplayDtoSchema = z.object({
+  id: z.string().uuid(),
+  route: z.string().min(1),
+  duration_ms: z.number().int().nonnegative(),
+  pii_scrubbed: z.boolean(),
+  event_count: z.number().int().nonnegative(),
+  events_masked: z.array(ReplayDomEventSchema),
+  created_at: z.string().datetime(),
+});
+export type SessionReplayDto = z.infer<typeof SessionReplayDtoSchema>;
+
+export const RetentionRunResponseSchema = z.object({
+  expired_tokens_deleted: z.number().int().nonnegative(),
+  aged_trash_deleted: z.number().int().nonnegative(),
+  aged_analytics_deleted: z.number().int().nonnegative(),
+  audit_partitions_checked: z.number().int().nonnegative(),
+  audit_partitions_dropped: z.number().int().nonnegative(),
+  ran_at: z.string().datetime(),
+});
+export type RetentionRunResponse = z.infer<typeof RetentionRunResponseSchema>;
